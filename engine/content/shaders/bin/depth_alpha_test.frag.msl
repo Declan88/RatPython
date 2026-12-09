@@ -1,0 +1,23 @@
+#include <metal_stdlib>
+#include <simd/simd.h>
+
+using namespace metal;
+
+struct type_AlphaCB
+{
+    float4 Cutoff;
+};
+
+struct PSMain_in
+{
+    float2 in_var_TEXCOORD0 [[user(locn0)]];
+};
+
+fragment void PSMain(PSMain_in in [[stage_in]], constant type_AlphaCB& AlphaCB [[buffer(0)]], texture2d<float> AlbedoTex [[texture(0)]], sampler AlbedoTexSmplr [[sampler(0)]])
+{
+    if (AlbedoTex.sample(AlbedoTexSmplr, in.in_var_TEXCOORD0).w < AlphaCB.Cutoff.x)
+    {
+        discard_fragment();
+    }
+}
+

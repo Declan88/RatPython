@@ -1,0 +1,74 @@
+#include <metal_stdlib>
+#include <simd/simd.h>
+
+using namespace metal;
+
+struct PSMain_out
+{
+    float4 out_var_SV_Target0 [[color(0)]];
+    float4 out_var_SV_Target1 [[color(1)]];
+};
+
+fragment PSMain_out PSMain(texture2d<float> LightTex [[texture(0)]], texture2d<float> CoverTex [[texture(1)]], sampler LightTexSmplr [[sampler(0)]], sampler CoverTexSmplr [[sampler(1)]], float4 gl_FragCoord [[position]])
+{
+    PSMain_out out = {};
+    float4 _112;
+    float4 _113;
+    do
+    {
+        int2 _40 = int2(gl_FragCoord.xy);
+        int2 _44 = int3(_40, 0).xy;
+        if (CoverTex.read(uint2(_44), 0).x > 0.5)
+        {
+            _112 = LightTex.read(uint2(_44), 0);
+            _113 = float4(1.0);
+            break;
+        }
+        uint2 _57 = uint2(LightTex.get_width(), LightTex.get_height());
+        int2 _62 = int2(int(_57.x), int(_57.y));
+        float4 _64;
+        float _67;
+        _64 = float4(0.0);
+        _67 = 0.0;
+        float4 _65;
+        float _68;
+        for (int _69 = -1; _69 <= 1; _64 = _65, _67 = _68, _69++)
+        {
+            _68 = _67;
+            _65 = _64;
+            float _75;
+            float4 _77;
+            for (int _78 = -1; _78 <= 1; _68 = _75, _65 = _77, _78++)
+            {
+                int2 _90 = int3(clamp(_40 + int2(_78, _69), int2(0), _62 - int2(1)), 0).xy;
+                if (CoverTex.read(uint2(_90), 0).x > 0.5)
+                {
+                    _75 = _68 + 1.0;
+                    _77 = _65 + LightTex.read(uint2(_90), 0);
+                }
+                else
+                {
+                    _75 = _68;
+                    _77 = _65;
+                }
+            }
+        }
+        bool _103 = _67 > 0.0;
+        float4 _109;
+        if (_103)
+        {
+            _109 = _64 / float4(_67);
+        }
+        else
+        {
+            _109 = float4(0.0);
+        }
+        _112 = _109;
+        _113 = float4(float(_103));
+        break;
+    } while(false);
+    out.out_var_SV_Target0 = _112;
+    out.out_var_SV_Target1 = _113;
+    return out;
+}
+

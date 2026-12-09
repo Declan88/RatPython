@@ -1546,3 +1546,11 @@ Choices made without asking (the user asked for the best option to be picked and
   the inside lit with clean corners. Tests: a 5 cm slab's corners all on texel lines, its thin sides raised to a
   texel at least and none folded (the free layout isn't on the grid); a two-storey house, 1502 of 1502 corners on the
   grid. 154 engine + 92 game + 43 editor green.
+- Repo and Steam notes (2026-12-08, asked for): the Python version retired. Its last state committed (5db1393), the
+  .git moved into RatCSharp, which is now the whole repo (github.com/Declan88/RatPython, master), and
+  C:\RatPython\RatPython deleted from disk (the Python code is only in history now). .gitignore gained bin/ obj/ .vs/
+  *.user TestResults/, with the compiled shaders (engine/content/shaders/bin, ratwar/assets/shaders/bin) kept in:
+  the first push left them out by mistake, which the Mac workflow and a fresh clone need. steam_info/ (README,
+  new_computer, publishing): what git doesn't carry (asset_key.bin: no C# key made yet; the ASSET_KEY_B64 secret;
+  the Steam login), the app/depot IDs, setting up a computer, and a release step by step (Mac workflow with the next
+  version, -Preview, upload, set live by hand, commit the raised version).

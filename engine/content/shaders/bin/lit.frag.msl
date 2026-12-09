@@ -1,0 +1,831 @@
+#pragma clang diagnostic ignored "-Wmissing-prototypes"
+
+#include <metal_stdlib>
+#include <simd/simd.h>
+
+using namespace metal;
+
+template <typename T>
+static inline depth2d<T> spvDepthCast(texture2d<T> t)
+{
+    return reinterpret_cast<thread const depth2d<T> &>(t);
+}
+
+template <typename T>
+static inline depth2d_array<T> spvDepthCast(texture2d_array<T> t)
+{
+    return reinterpret_cast<thread const depth2d_array<T> &>(t);
+}
+
+template <typename T>
+static inline depthcube<T> spvDepthCast(texturecube<T> t)
+{
+    return reinterpret_cast<thread const depthcube<T> &>(t);
+}
+
+template <typename T>
+static inline depthcube_array<T> spvDepthCast(texturecube_array<T> t)
+{
+    return reinterpret_cast<thread const depthcube_array<T> &>(t);
+}
+
+struct FrameData
+{
+    float4x4 ViewProj;
+    float4x4 View;
+    float4x4 Proj;
+    float4x4 Cascade[3];
+    float4x4 StaticShadow;
+    float4 CascadeSplits;
+    float4 EyePos;
+    float4 LightDir;
+    float4 LightColor;
+    float4 SkyColor;
+    float4 GroundColor;
+    float4 EnvSh[9];
+    float4 FogColor;
+    float4 FogParams;
+    float4 Misc;
+    float4 Misc2;
+    float4 Misc3;
+};
+
+struct type_FrameCB
+{
+    FrameData F;
+};
+
+struct type_MaterialCB
+{
+    float4 BaseColor;
+    float4 EmissiveColor;
+    float4 MatParams0;
+    float4 MatParams1;
+    float4 NormalPan;
+    float4 TintColor;
+    int4 MatFlags0;
+    int4 MatFlags1;
+};
+
+struct DrawData
+{
+    float4x4 Model;
+    float4x4 NormalMatrix;
+    float4 DrawParams;
+    float4 SpawnParams;
+    float4 SpawnColor;
+    int4 Flags;
+    uint4 LightIndex[4];
+};
+
+struct type_StructuredBuffer_DrawData
+{
+    DrawData _m0[1];
+};
+
+struct PointLightData
+{
+    float4 PositionRadius;
+    float4 Color;
+};
+
+struct type_StructuredBuffer_PointLightData
+{
+    PointLightData _m0[1];
+};
+
+struct PSMain_out
+{
+    float4 out_var_SV_Target0 [[color(0)]];
+};
+
+struct PSMain_in
+{
+    float3 in_var_TEXCOORD0 [[user(locn0)]];
+    float3 in_var_TEXCOORD1 [[user(locn1)]];
+    float4 in_var_TEXCOORD2 [[user(locn2)]];
+    float2 in_var_TEXCOORD3 [[user(locn3)]];
+    float2 in_var_TEXCOORD4 [[user(locn4)]];
+    float4 in_var_TEXCOORD5 [[user(locn5)]];
+    uint in_var_TEXCOORD6 [[user(locn6)]];
+};
+
+fragment PSMain_out PSMain(PSMain_in in [[stage_in]], constant type_FrameCB& FrameCB [[buffer(0)]], constant type_MaterialCB& MaterialCB [[buffer(1)]], const device type_StructuredBuffer_DrawData& Draws [[buffer(2)]], const device type_StructuredBuffer_PointLightData& Lights [[buffer(3)]], texture2d<float> AlbedoTex [[texture(0)]], texture2d<float> MetalRoughTex [[texture(1)]], texture2d<float> NormalTex [[texture(2)]], texture2d<float> EmissiveTex [[texture(3)]], texture2d<float> TintMaskTex [[texture(4)]], texture2d<float> LightmapTex [[texture(5)]], texture2d<float> SunLightmapTex [[texture(6)]], texture2d<float> StaticShadowTex [[texture(7)]], texture2d<float> ReflectionEnvTex [[texture(8)]], texture2d<float> SceneColorTex [[texture(9)]], texture2d<float> SceneDepthTex [[texture(10)]], texture2d_array<float> CascadeTex [[texture(11)]], sampler AlbedoTexSmplr [[sampler(0)]], sampler MetalRoughTexSmplr [[sampler(1)]], sampler NormalTexSmplr [[sampler(2)]], sampler EmissiveTexSmplr [[sampler(3)]], sampler TintMaskTexSmplr [[sampler(4)]], sampler LightmapTexSmplr [[sampler(5)]], sampler SunLightmapTexSmplr [[sampler(6)]], sampler StaticShadowTexSmplr [[sampler(7)]], sampler ReflectionEnvTexSmplr [[sampler(8)]], sampler SceneColorTexSmplr [[sampler(9)]], sampler SceneDepthTexSmplr [[sampler(10)]], sampler CascadeTexSmplr [[sampler(11)]], float4 gl_FragCoord [[position]], bool gl_FrontFacing [[front_facing]])
+{
+    PSMain_out out = {};
+    float3 _197 = fast::normalize(in.in_var_TEXCOORD1) * (gl_FrontFacing ? 1.0 : (-1.0));
+    float3 _267;
+    do
+    {
+        if (MaterialCB.MatFlags0.w == 0)
+        {
+            _267 = _197;
+            break;
+        }
+        float2 _209 = in.in_var_TEXCOORD3 * MaterialCB.MatParams1.z;
+        float4 _216 = NormalTex.sample(NormalTexSmplr, (_209 + (MaterialCB.NormalPan.xy * FrameCB.F.EyePos.w)));
+        float3 _218 = _216.xyz * 2.0;
+        bool _228;
+        if ((isunordered(MaterialCB.MatParams1.w, 1.0) || MaterialCB.MatParams1.w == 1.0))
+        {
+            _228 = any(MaterialCB.NormalPan.zw != float2(0.0));
+        }
+        else
+        {
+            _228 = true;
+        }
+        float3 _242;
+        if (_228)
+        {
+            _242 = fast::normalize(float3(-2.0) + (_218 + (NormalTex.sample(NormalTexSmplr, ((_209 * MaterialCB.MatParams1.w) + (MaterialCB.NormalPan.zw * FrameCB.F.EyePos.w))).xyz * 2.0)));
+        }
+        else
+        {
+            _242 = _218 - float3(1.0);
+        }
+        float2 _246 = _242.xy * MaterialCB.MatParams1.y;
+        float3 _248 = fast::normalize(float3(_246.x, _246.y, _242.z));
+        float3 _253 = fast::normalize(in.in_var_TEXCOORD5.xyz - (_197 * dot(_197, in.in_var_TEXCOORD5.xyz)));
+        _267 = fast::normalize(((_253 * _248.x) + ((cross(_197, _253) * in.in_var_TEXCOORD5.w) * _248.y)) + (_197 * _248.z));
+        break;
+    } while(false);
+    float3 _272 = fast::normalize(FrameCB.F.EyePos.xyz - in.in_var_TEXCOORD0);
+    float3 _276 = fast::normalize(FrameCB.F.LightDir.xyz);
+    float4 _287;
+    if (MaterialCB.MatFlags0.x == 1)
+    {
+        _287 = AlbedoTex.sample(AlbedoTexSmplr, in.in_var_TEXCOORD3);
+    }
+    else
+    {
+        _287 = float4(1.0);
+    }
+    float4 _295 = _287 * (MaterialCB.BaseColor * float4(in.in_var_TEXCOORD2.xyz, 1.0));
+    float3 _296 = _295.xyz;
+    float3 _314;
+    if (MaterialCB.TintColor.w > 0.5)
+    {
+        float4 _303 = TintMaskTex.sample(TintMaskTexSmplr, in.in_var_TEXCOORD3);
+        _314 = mix(_296, fast::clamp((_303.xyz * MaterialCB.TintColor.xyz) * 2.2000000476837158203125, float3(0.0), float3(1.0)), float3(_303.w));
+    }
+    else
+    {
+        _314 = _296;
+    }
+    float3 _316 = powr(precise::max(_314, float3(0.0)), float3(2.2000000476837158203125));
+    float _317 = _295.w;
+    float _323 = fast::clamp((_317 * MaterialCB.MatParams0.w) * Draws._m0[in.in_var_TEXCOORD6].DrawParams.z, 0.0, 1.0);
+    bool _332;
+    if (MaterialCB.MatFlags0.z == 1)
+    {
+        _332 = _323 < MaterialCB.MatParams1.x;
+    }
+    else
+    {
+        _332 = false;
+    }
+    if (_332)
+    {
+        discard_fragment();
+    }
+    float _337 = fast::clamp(MaterialCB.MatParams0.x, 0.0, 1.0);
+    float _340 = fast::clamp(MaterialCB.MatParams0.y, 0.039999999105930328369140625, 1.0);
+    float _353;
+    float _354;
+    if (MaterialCB.MatFlags0.y == 1)
+    {
+        float4 _347 = MetalRoughTex.sample(MetalRoughTexSmplr, in.in_var_TEXCOORD3);
+        _353 = _337 * _347.z;
+        _354 = fast::clamp(_340 * _347.y, 0.039999999105930328369140625, 1.0);
+    }
+    else
+    {
+        _353 = _337;
+        _354 = _340;
+    }
+    float _362;
+    if (Draws._m0[in.in_var_TEXCOORD6].DrawParams.x >= 0.0)
+    {
+        _362 = Draws._m0[in.in_var_TEXCOORD6].DrawParams.x;
+    }
+    else
+    {
+        _362 = MaterialCB.MatParams0.z;
+    }
+    float _363 = mix(128.0, 4.0, _354);
+    float3 _365 = mix(float3(0.039999999105930328369140625), _316, float3(_353));
+    float _367 = precise::max(dot(_267, _276), 0.0);
+    float _370 = powr(precise::max(dot(_267, fast::normalize(_272 + _276)), 0.0), _363);
+    float4 _377 = FrameCB.F.View * float4(in.in_var_TEXCOORD0, 1.0);
+    float _379 = -_377.z;
+    float3 _385 = FrameCB.F.LightColor.xyz * FrameCB.F.LightDir.w;
+    float3 _972;
+    if (Draws._m0[in.in_var_TEXCOORD6].Flags.x == 0)
+    {
+        float _535;
+        do
+        {
+            bool _399;
+            if ((isunordered(FrameCB.F.LightColor.w, 0.5) || FrameCB.F.LightColor.w >= 0.5))
+            {
+                _399 = _379 <= 0.0;
+            }
+            else
+            {
+                _399 = true;
+            }
+            if (_399)
+            {
+                _535 = 0.0;
+                break;
+            }
+            int _412;
+            if (_379 < FrameCB.F.CascadeSplits.x)
+            {
+                _412 = 0;
+            }
+            else
+            {
+                _412 = (_379 < FrameCB.F.CascadeSplits.y) ? 1 : 2;
+            }
+            float _419;
+            if (_412 == 0)
+            {
+                _419 = 0.0199999995529651641845703125;
+            }
+            else
+            {
+                _419 = (_412 == 1) ? 0.04999999701976776123046875 : 0.0999999940395355224609375;
+            }
+            float4 _428 = FrameCB.F.Cascade[_412] * float4(in.in_var_TEXCOORD0 + (_267 * _419), 1.0);
+            float3 _432 = _428.xyz / float3(_428.w);
+            float _435 = (_432.x * 0.5) + 0.5;
+            float _438 = 0.5 - (_432.y * 0.5);
+            float2 _439 = float2(_435, _438);
+            bool _447;
+            if (!any(_439 < float2(0.0)))
+            {
+                _447 = any(_439 > float2(1.0));
+            }
+            else
+            {
+                _447 = true;
+            }
+            bool _453;
+            if (!_447)
+            {
+                _453 = _432.z < 0.0;
+            }
+            else
+            {
+                _453 = true;
+            }
+            bool _459;
+            if (!_453)
+            {
+                _459 = _432.z > 1.0;
+            }
+            else
+            {
+                _459 = true;
+            }
+            if (_459)
+            {
+                _535 = 0.0;
+                break;
+            }
+            float _467 = float(_412);
+            float3 _470 = float3(_439 + (float2(-1.0) * FrameCB.F.Misc3.w), _467);
+            float _471 = _432.z;
+            float3 _478 = float3(_439 + (float2(-1.0, 0.0) * FrameCB.F.Misc3.w), _467);
+            float3 _486 = float3(_439 + (float2(-1.0, 1.0) * FrameCB.F.Misc3.w), _467);
+            float3 _494 = float3(_439 + (float2(0.0, -1.0) * FrameCB.F.Misc3.w), _467);
+            float3 _498 = float3(_435, _438, _467);
+            float3 _506 = float3(_439 + (float2(0.0, 1.0) * FrameCB.F.Misc3.w), _467);
+            float3 _514 = float3(_439 + (float2(1.0, -1.0) * FrameCB.F.Misc3.w), _467);
+            float3 _522 = float3(_439 + (float2(1.0, 0.0) * FrameCB.F.Misc3.w), _467);
+            float3 _530 = float3(_439 + (float2(1.0) * FrameCB.F.Misc3.w), _467);
+            _535 = 1.0 - (((((((((spvDepthCast(CascadeTex).sample_compare(CascadeTexSmplr, _470.xy, uint(rint(_470.z)), _471, level(0.0)) + spvDepthCast(CascadeTex).sample_compare(CascadeTexSmplr, _478.xy, uint(rint(_478.z)), _471, level(0.0))) + spvDepthCast(CascadeTex).sample_compare(CascadeTexSmplr, _486.xy, uint(rint(_486.z)), _471, level(0.0))) + spvDepthCast(CascadeTex).sample_compare(CascadeTexSmplr, _494.xy, uint(rint(_494.z)), _471, level(0.0))) + spvDepthCast(CascadeTex).sample_compare(CascadeTexSmplr, _498.xy, uint(rint(_498.z)), _471, level(0.0))) + spvDepthCast(CascadeTex).sample_compare(CascadeTexSmplr, _506.xy, uint(rint(_506.z)), _471, level(0.0))) + spvDepthCast(CascadeTex).sample_compare(CascadeTexSmplr, _514.xy, uint(rint(_514.z)), _471, level(0.0))) + spvDepthCast(CascadeTex).sample_compare(CascadeTexSmplr, _522.xy, uint(rint(_522.z)), _471, level(0.0))) + spvDepthCast(CascadeTex).sample_compare(CascadeTexSmplr, _530.xy, uint(rint(_530.z)), _471, level(0.0))) * 0.111111111938953399658203125);
+            break;
+        } while(false);
+        float _632;
+        do
+        {
+            if (FrameCB.F.Misc.w < 0.5)
+            {
+                _632 = 0.0;
+                break;
+            }
+            float4 _551 = FrameCB.F.StaticShadow * float4(in.in_var_TEXCOORD0 + (_267 * 0.0500000007450580596923828125), 1.0);
+            float3 _555 = _551.xyz / float3(_551.w);
+            float2 _562 = float2((_555.x * 0.5) + 0.5, 0.5 - (_555.y * 0.5));
+            bool _570;
+            if (!any(_562 < float2(0.0)))
+            {
+                _570 = any(_562 > float2(1.0));
+            }
+            else
+            {
+                _570 = true;
+            }
+            bool _576;
+            if (!_570)
+            {
+                _576 = _555.z < 0.0;
+            }
+            else
+            {
+                _576 = true;
+            }
+            bool _582;
+            if (!_576)
+            {
+                _582 = _555.z > 1.0;
+            }
+            else
+            {
+                _582 = true;
+            }
+            if (_582)
+            {
+                _632 = 0.0;
+                break;
+            }
+            float _590 = _555.z;
+            _632 = 1.0 - (((((((((spvDepthCast(StaticShadowTex).sample_compare(StaticShadowTexSmplr, (_562 + (float2(-1.0) * FrameCB.F.Misc.z)), _590, level(0.0)) + spvDepthCast(StaticShadowTex).sample_compare(StaticShadowTexSmplr, (_562 + (float2(-1.0, 0.0) * FrameCB.F.Misc.z)), _590, level(0.0))) + spvDepthCast(StaticShadowTex).sample_compare(StaticShadowTexSmplr, (_562 + (float2(-1.0, 1.0) * FrameCB.F.Misc.z)), _590, level(0.0))) + spvDepthCast(StaticShadowTex).sample_compare(StaticShadowTexSmplr, (_562 + (float2(0.0, -1.0) * FrameCB.F.Misc.z)), _590, level(0.0))) + spvDepthCast(StaticShadowTex).sample_compare(StaticShadowTexSmplr, _562, _590, level(0.0))) + spvDepthCast(StaticShadowTex).sample_compare(StaticShadowTexSmplr, (_562 + (float2(0.0, 1.0) * FrameCB.F.Misc.z)), _590, level(0.0))) + spvDepthCast(StaticShadowTex).sample_compare(StaticShadowTexSmplr, (_562 + (float2(1.0, -1.0) * FrameCB.F.Misc.z)), _590, level(0.0))) + spvDepthCast(StaticShadowTex).sample_compare(StaticShadowTexSmplr, (_562 + (float2(1.0, 0.0) * FrameCB.F.Misc.z)), _590, level(0.0))) + spvDepthCast(StaticShadowTex).sample_compare(StaticShadowTexSmplr, (_562 + (float2(1.0) * FrameCB.F.Misc.z)), _590, level(0.0))) * 0.111111111938953399658203125);
+            break;
+        } while(false);
+        int _643 = min(Draws._m0[in.in_var_TEXCOORD6].Flags.y, 16);
+        float3 _645;
+        _645 = (((_316 * _367) + (((_365 * _370) * _367) * _362)) * _385) * (1.0 - precise::max(_535, _632));
+        for (int _648 = 0; _648 < _643; )
+        {
+            int _652 = _648 >> 2;
+            uint _654 = uint(_648 & 3);
+            float3 _663 = Lights._m0[((device uint*)&Draws._m0[in.in_var_TEXCOORD6].LightIndex[_652])[_654]].PositionRadius.xyz - in.in_var_TEXCOORD0;
+            float _664 = length(_663);
+            float3 _667 = _663 / float3(precise::max(_664, 9.9999997473787516355514526367188e-05));
+            float _673 = fast::clamp(1.0 - powr(_664 / precise::max(Lights._m0[((device uint*)&Draws._m0[in.in_var_TEXCOORD6].LightIndex[_652])[_654]].PositionRadius.w, 0.00999999977648258209228515625), 4.0), 0.0, 1.0);
+            float _679 = precise::max(dot(_267, _667), 0.0);
+            _645 += ((((_316 * _679) + (((_365 * powr(precise::max(dot(_267, fast::normalize(_272 + _667)), 0.0), _363)) * _679) * _362)) * Lights._m0[((device uint*)&Draws._m0[in.in_var_TEXCOORD6].LightIndex[_652])[_654]].Color.xyz) * ((_673 * _673) / ((_664 * _664) + 1.0)));
+            _648++;
+            continue;
+        }
+        _972 = _645;
+    }
+    else
+    {
+        float4 _693 = LightmapTex.sample(LightmapTexSmplr, in.in_var_TEXCOORD4);
+        float3 _695 = _693.xyz * _316;
+        bool _703;
+        if (Draws._m0[in.in_var_TEXCOORD6].Flags.z == 1)
+        {
+            _703 = FrameCB.F.LightColor.w > 0.5;
+        }
+        else
+        {
+            _703 = false;
+        }
+        float3 _862;
+        if (_703)
+        {
+            float4 _707 = SunLightmapTex.sample(SunLightmapTexSmplr, in.in_var_TEXCOORD4);
+            float _708 = _707.x;
+            float3 _861;
+            if (_708 > 0.0)
+            {
+                float _858;
+                do
+                {
+                    bool _722;
+                    if ((isunordered(FrameCB.F.LightColor.w, 0.5) || FrameCB.F.LightColor.w >= 0.5))
+                    {
+                        _722 = _379 <= 0.0;
+                    }
+                    else
+                    {
+                        _722 = true;
+                    }
+                    if (_722)
+                    {
+                        _858 = 0.0;
+                        break;
+                    }
+                    int _735;
+                    if (_379 < FrameCB.F.CascadeSplits.x)
+                    {
+                        _735 = 0;
+                    }
+                    else
+                    {
+                        _735 = (_379 < FrameCB.F.CascadeSplits.y) ? 1 : 2;
+                    }
+                    float _742;
+                    if (_735 == 0)
+                    {
+                        _742 = 0.0199999995529651641845703125;
+                    }
+                    else
+                    {
+                        _742 = (_735 == 1) ? 0.04999999701976776123046875 : 0.0999999940395355224609375;
+                    }
+                    float4 _751 = FrameCB.F.Cascade[_735] * float4(in.in_var_TEXCOORD0 + (_267 * _742), 1.0);
+                    float3 _755 = _751.xyz / float3(_751.w);
+                    float _758 = (_755.x * 0.5) + 0.5;
+                    float _761 = 0.5 - (_755.y * 0.5);
+                    float2 _762 = float2(_758, _761);
+                    bool _770;
+                    if (!any(_762 < float2(0.0)))
+                    {
+                        _770 = any(_762 > float2(1.0));
+                    }
+                    else
+                    {
+                        _770 = true;
+                    }
+                    bool _776;
+                    if (!_770)
+                    {
+                        _776 = _755.z < 0.0;
+                    }
+                    else
+                    {
+                        _776 = true;
+                    }
+                    bool _782;
+                    if (!_776)
+                    {
+                        _782 = _755.z > 1.0;
+                    }
+                    else
+                    {
+                        _782 = true;
+                    }
+                    if (_782)
+                    {
+                        _858 = 0.0;
+                        break;
+                    }
+                    float _790 = float(_735);
+                    float3 _793 = float3(_762 + (float2(-1.0) * FrameCB.F.Misc3.w), _790);
+                    float _794 = _755.z;
+                    float3 _801 = float3(_762 + (float2(-1.0, 0.0) * FrameCB.F.Misc3.w), _790);
+                    float3 _809 = float3(_762 + (float2(-1.0, 1.0) * FrameCB.F.Misc3.w), _790);
+                    float3 _817 = float3(_762 + (float2(0.0, -1.0) * FrameCB.F.Misc3.w), _790);
+                    float3 _821 = float3(_758, _761, _790);
+                    float3 _829 = float3(_762 + (float2(0.0, 1.0) * FrameCB.F.Misc3.w), _790);
+                    float3 _837 = float3(_762 + (float2(1.0, -1.0) * FrameCB.F.Misc3.w), _790);
+                    float3 _845 = float3(_762 + (float2(1.0, 0.0) * FrameCB.F.Misc3.w), _790);
+                    float3 _853 = float3(_762 + (float2(1.0) * FrameCB.F.Misc3.w), _790);
+                    _858 = 1.0 - (((((((((spvDepthCast(CascadeTex).sample_compare(CascadeTexSmplr, _793.xy, uint(rint(_793.z)), _794, level(0.0)) + spvDepthCast(CascadeTex).sample_compare(CascadeTexSmplr, _801.xy, uint(rint(_801.z)), _794, level(0.0))) + spvDepthCast(CascadeTex).sample_compare(CascadeTexSmplr, _809.xy, uint(rint(_809.z)), _794, level(0.0))) + spvDepthCast(CascadeTex).sample_compare(CascadeTexSmplr, _817.xy, uint(rint(_817.z)), _794, level(0.0))) + spvDepthCast(CascadeTex).sample_compare(CascadeTexSmplr, _821.xy, uint(rint(_821.z)), _794, level(0.0))) + spvDepthCast(CascadeTex).sample_compare(CascadeTexSmplr, _829.xy, uint(rint(_829.z)), _794, level(0.0))) + spvDepthCast(CascadeTex).sample_compare(CascadeTexSmplr, _837.xy, uint(rint(_837.z)), _794, level(0.0))) + spvDepthCast(CascadeTex).sample_compare(CascadeTexSmplr, _845.xy, uint(rint(_845.z)), _794, level(0.0))) + spvDepthCast(CascadeTex).sample_compare(CascadeTexSmplr, _853.xy, uint(rint(_853.z)), _794, level(0.0))) * 0.111111111938953399658203125);
+                    break;
+                } while(false);
+                _861 = _695 - (((_385 * _708) * _316) * _858);
+            }
+            else
+            {
+                _861 = _695;
+            }
+            _862 = _861;
+        }
+        else
+        {
+            _862 = _695;
+        }
+        float3 _863 = precise::max(_862, float3(0.0));
+        float3 _971;
+        if (_354 < 0.1500000059604644775390625)
+        {
+            float _967;
+            do
+            {
+                if (FrameCB.F.Misc.w < 0.5)
+                {
+                    _967 = 0.0;
+                    break;
+                }
+                float4 _886 = FrameCB.F.StaticShadow * float4(in.in_var_TEXCOORD0 + (_267 * 0.0500000007450580596923828125), 1.0);
+                float3 _890 = _886.xyz / float3(_886.w);
+                float2 _897 = float2((_890.x * 0.5) + 0.5, 0.5 - (_890.y * 0.5));
+                bool _905;
+                if (!any(_897 < float2(0.0)))
+                {
+                    _905 = any(_897 > float2(1.0));
+                }
+                else
+                {
+                    _905 = true;
+                }
+                bool _911;
+                if (!_905)
+                {
+                    _911 = _890.z < 0.0;
+                }
+                else
+                {
+                    _911 = true;
+                }
+                bool _917;
+                if (!_911)
+                {
+                    _917 = _890.z > 1.0;
+                }
+                else
+                {
+                    _917 = true;
+                }
+                if (_917)
+                {
+                    _967 = 0.0;
+                    break;
+                }
+                float _925 = _890.z;
+                _967 = 1.0 - (((((((((spvDepthCast(StaticShadowTex).sample_compare(StaticShadowTexSmplr, (_897 + (float2(-1.0) * FrameCB.F.Misc.z)), _925, level(0.0)) + spvDepthCast(StaticShadowTex).sample_compare(StaticShadowTexSmplr, (_897 + (float2(-1.0, 0.0) * FrameCB.F.Misc.z)), _925, level(0.0))) + spvDepthCast(StaticShadowTex).sample_compare(StaticShadowTexSmplr, (_897 + (float2(-1.0, 1.0) * FrameCB.F.Misc.z)), _925, level(0.0))) + spvDepthCast(StaticShadowTex).sample_compare(StaticShadowTexSmplr, (_897 + (float2(0.0, -1.0) * FrameCB.F.Misc.z)), _925, level(0.0))) + spvDepthCast(StaticShadowTex).sample_compare(StaticShadowTexSmplr, _897, _925, level(0.0))) + spvDepthCast(StaticShadowTex).sample_compare(StaticShadowTexSmplr, (_897 + (float2(0.0, 1.0) * FrameCB.F.Misc.z)), _925, level(0.0))) + spvDepthCast(StaticShadowTex).sample_compare(StaticShadowTexSmplr, (_897 + (float2(1.0, -1.0) * FrameCB.F.Misc.z)), _925, level(0.0))) + spvDepthCast(StaticShadowTex).sample_compare(StaticShadowTexSmplr, (_897 + (float2(1.0, 0.0) * FrameCB.F.Misc.z)), _925, level(0.0))) + spvDepthCast(StaticShadowTex).sample_compare(StaticShadowTexSmplr, (_897 + (float2(1.0) * FrameCB.F.Misc.z)), _925, level(0.0))) * 0.111111111938953399658203125);
+                break;
+            } while(false);
+            _971 = _863 + (((((_365 * _370) * _367) * _362) * _385) * (1.0 - _967));
+        }
+        else
+        {
+            _971 = _863;
+        }
+        _972 = _971;
+    }
+    float3 _1072;
+    if (Draws._m0[in.in_var_TEXCOORD6].Flags.w == 0)
+    {
+        float3 _1069;
+        if (FrameCB.F.SkyColor.w > 0.5)
+        {
+            float _985 = cos(FrameCB.F.GroundColor.w);
+            float _986 = sin(FrameCB.F.GroundColor.w);
+            float _991 = (_985 * _267.x) + (_986 * _267.z);
+            float _996 = ((-_986) * _267.x) + (_985 * _267.z);
+            float _1022 = 1.09254801273345947265625 * _991;
+            _1069 = precise::max(((((((((FrameCB.F.EnvSh[0].xyz * 0.2820949852466583251953125) + (FrameCB.F.EnvSh[1].xyz * (0.48860299587249755859375 * _267.y))) + (FrameCB.F.EnvSh[2].xyz * (0.48860299587249755859375 * _996))) + (FrameCB.F.EnvSh[3].xyz * (0.48860299587249755859375 * _991))) + (FrameCB.F.EnvSh[4].xyz * (_1022 * _267.y))) + (FrameCB.F.EnvSh[5].xyz * ((1.09254801273345947265625 * _267.y) * _996))) + (FrameCB.F.EnvSh[6].xyz * (0.3153919875621795654296875 * (((3.0 * _996) * _996) - 1.0)))) + (FrameCB.F.EnvSh[7].xyz * (_1022 * _996))) + (FrameCB.F.EnvSh[8].xyz * (0.546274006366729736328125 * ((_991 * _991) - (_267.y * _267.y)))), float3(0.0));
+        }
+        else
+        {
+            _1069 = mix(FrameCB.F.GroundColor.xyz, FrameCB.F.SkyColor.xyz, float3((_267.y * 0.5) + 0.5));
+        }
+        _1072 = _972 + (_1069 * _316);
+    }
+    else
+    {
+        _1072 = _972;
+    }
+    float3 _1085;
+    if (MaterialCB.MatFlags1.y != 0)
+    {
+        _1085 = MaterialCB.EmissiveColor.xyz * EmissiveTex.sample(EmissiveTexSmplr, in.in_var_TEXCOORD3).xyz;
+    }
+    else
+    {
+        _1085 = MaterialCB.EmissiveColor.xyz;
+    }
+    float3 _1093;
+    if (MaterialCB.MatFlags1.z != 0)
+    {
+        _1093 = _1085 + (_316 * _317);
+    }
+    else
+    {
+        _1093 = _1085;
+    }
+    float3 _1094 = _1072 + _1093;
+    float3 _1458;
+    if (_354 < 0.1500000059604644775390625)
+    {
+        float3 _1104 = _365 + ((float3(1.0) - _365) * powr(1.0 - precise::max(dot(_267, _272), 0.0), 5.0));
+        float3 _1139;
+        if (FrameCB.F.Misc2.y > 0.5)
+        {
+            float3 _1112 = reflect(-_272, _267);
+            float3 _1129 = ReflectionEnvTex.sample(ReflectionEnvTexSmplr, float2((precise::atan2(_1112.z, _1112.x) * 0.15915493667125701904296875) + 0.5, 0.5 - (asin(fast::clamp(_1112.y, -1.0, 1.0)) * 0.3183098733425140380859375)), level(0.0)).xyz * FrameCB.F.Misc2.x;
+            float3 _1138;
+            if (FrameCB.F.Misc2.z > 0.5)
+            {
+                _1138 = _1129;
+            }
+            else
+            {
+                _1138 = powr(precise::max(_1129, float3(0.0)), float3(2.2000000476837158203125));
+            }
+            _1139 = _1138;
+        }
+        else
+        {
+            _1139 = float3(0.0);
+        }
+        float3 _1447;
+        if (MaterialCB.MatFlags1.x == 1)
+        {
+            float4 _1442;
+            do
+            {
+                if (FrameCB.F.Misc2.w < 0.5)
+                {
+                    _1442 = float4(0.0);
+                    break;
+                }
+                float3 _1153 = _377.xyz;
+                float3 _1165 = fast::normalize(reflect(fast::normalize(_1153), fast::normalize(_267 * float3x3(float4(FrameCB.F.View[0][0], FrameCB.F.View[1][0], FrameCB.F.View[2][0], FrameCB.F.View[3][0]).xyz, float4(FrameCB.F.View[0][1], FrameCB.F.View[1][1], FrameCB.F.View[2][1], FrameCB.F.View[3][1]).xyz, float4(FrameCB.F.View[0][2], FrameCB.F.View[1][2], FrameCB.F.View[2][2], FrameCB.F.View[3][2]).xyz))));
+                if (_1165.z > 0.0)
+                {
+                    _1442 = float4(0.0);
+                    break;
+                }
+                float _1170 = precise::max(_379, 1.0);
+                float _1173 = precise::max(_1170 * 0.119999997317790985107421875, 0.1500000059604644775390625);
+                float3 _1183 = _1165 * (_1170 * 0.07999999821186065673828125);
+                float3 _1185 = _1153 + (_1183 * (fract(52.98291778564453125 * fract(dot(gl_FragCoord.xy + float2(FrameCB.F.Misc3.x), float2(0.067110560834407806396484375, 0.005837149918079376220703125)))) * 0.5));
+                float3 _1187;
+                float3 _1187_copy;
+                float3 _1192;
+                _1187 = _1185;
+                _1192 = _1185;
+                float3 _1188;
+                float3 _1239;
+                float3 _1240;
+                bool _1241;
+                int _1190 = 0;
+                for (;;)
+                {
+                    if (_1190 < 32)
+                    {
+                        _1188 = _1187 + _1183;
+                        float4 _1202 = FrameCB.F.Proj * float4(_1188, 1.0);
+                        float _1203 = _1202.w;
+                        if (_1203 <= 0.0)
+                        {
+                            _1239 = _1188;
+                            _1240 = _1187;
+                            _1241 = false;
+                            break;
+                        }
+                        float2 _1209 = _1202.xy / float2(_1203);
+                        float2 _1216 = float2((_1209.x * 0.5) + 0.5, 0.5 - (_1209.y * 0.5));
+                        bool _1224;
+                        if (!any(_1216 < float2(0.0)))
+                        {
+                            _1224 = any(_1216 > float2(1.0));
+                        }
+                        else
+                        {
+                            _1224 = true;
+                        }
+                        if (_1224)
+                        {
+                            _1239 = _1188;
+                            _1240 = _1187;
+                            _1241 = false;
+                            break;
+                        }
+                        float _1230 = -SceneDepthTex.sample(SceneDepthTexSmplr, _1216, level(0.0)).x;
+                        bool _1236;
+                        if (_1188.z <= _1230)
+                        {
+                            _1236 = _1188.z > (_1230 - _1173);
+                        }
+                        else
+                        {
+                            _1236 = false;
+                        }
+                        if (_1236)
+                        {
+                            _1239 = _1188;
+                            _1240 = _1187;
+                            _1241 = true;
+                            break;
+                        }
+                        _1187_copy = _1187;
+                        _1187 = _1188;
+                        _1190++;
+                        _1192 = _1187_copy;
+                        continue;
+                    }
+                    else
+                    {
+                        _1239 = _1187;
+                        _1240 = _1192;
+                        _1241 = false;
+                        break;
+                    }
+                }
+                if (!_1241)
+                {
+                    _1442 = float4(0.0);
+                    break;
+                }
+                float3 _1246 = (_1240 + _1239) * 0.5;
+                float4 _1253 = FrameCB.F.Proj * float4(_1246, 1.0);
+                float2 _1257 = _1253.xy / float2(_1253.w);
+                bool3 _1270 = bool3(_1246.z <= (-SceneDepthTex.sample(SceneDepthTexSmplr, float2((_1257.x * 0.5) + 0.5, 0.5 - (_1257.y * 0.5)), level(0.0)).x));
+                float3 _1271 = select(_1239, _1246, _1270);
+                float3 _1272 = select(_1246, _1240, _1270);
+                float3 _1274 = (_1272 + _1271) * 0.5;
+                float4 _1279 = FrameCB.F.Proj * float4(_1274, 1.0);
+                float2 _1283 = _1279.xy / float2(_1279.w);
+                bool3 _1296 = bool3(_1274.z <= (-SceneDepthTex.sample(SceneDepthTexSmplr, float2((_1283.x * 0.5) + 0.5, 0.5 - (_1283.y * 0.5)), level(0.0)).x));
+                float3 _1297 = select(_1271, _1274, _1296);
+                float3 _1298 = select(_1274, _1272, _1296);
+                float3 _1300 = (_1298 + _1297) * 0.5;
+                float4 _1305 = FrameCB.F.Proj * float4(_1300, 1.0);
+                float2 _1309 = _1305.xy / float2(_1305.w);
+                bool3 _1322 = bool3(_1300.z <= (-SceneDepthTex.sample(SceneDepthTexSmplr, float2((_1309.x * 0.5) + 0.5, 0.5 - (_1309.y * 0.5)), level(0.0)).x));
+                float3 _1323 = select(_1297, _1300, _1322);
+                float3 _1324 = select(_1300, _1298, _1322);
+                float3 _1326 = (_1324 + _1323) * 0.5;
+                float4 _1331 = FrameCB.F.Proj * float4(_1326, 1.0);
+                float2 _1335 = _1331.xy / float2(_1331.w);
+                bool3 _1348 = bool3(_1326.z <= (-SceneDepthTex.sample(SceneDepthTexSmplr, float2((_1335.x * 0.5) + 0.5, 0.5 - (_1335.y * 0.5)), level(0.0)).x));
+                float3 _1349 = select(_1323, _1326, _1348);
+                float3 _1350 = select(_1326, _1324, _1348);
+                float3 _1352 = (_1350 + _1349) * 0.5;
+                float4 _1357 = FrameCB.F.Proj * float4(_1352, 1.0);
+                float2 _1361 = _1357.xy / float2(_1357.w);
+                bool3 _1374 = bool3(_1352.z <= (-SceneDepthTex.sample(SceneDepthTexSmplr, float2((_1361.x * 0.5) + 0.5, 0.5 - (_1361.y * 0.5)), level(0.0)).x));
+                float4 _1383 = FrameCB.F.Proj * float4((select(_1352, _1350, _1374) + select(_1349, _1352, _1374)) * 0.5, 1.0);
+                float2 _1387 = _1383.xy / float2(_1383.w);
+                float2 _1394 = float2((_1387.x * 0.5) + 0.5, 0.5 - (_1387.y * 0.5));
+                float2 _1396 = precise::min(_1394, float2(1.0) - _1394);
+                float _1409 = -FrameCB.F.Misc3.y;
+                float _1411 = -FrameCB.F.Misc3.z;
+                _1442 = float4(powr(precise::max(((((SceneColorTex.sample(SceneColorTexSmplr, _1394, level(0.0)).xyz + SceneColorTex.sample(SceneColorTexSmplr, (_1394 + float2(_1409, _1411)), level(0.0)).xyz) + SceneColorTex.sample(SceneColorTexSmplr, (_1394 + float2(FrameCB.F.Misc3.y, _1411)), level(0.0)).xyz) + SceneColorTex.sample(SceneColorTexSmplr, (_1394 + float2(_1409, FrameCB.F.Misc3.z)), level(0.0)).xyz) + SceneColorTex.sample(SceneColorTexSmplr, (_1394 + float2(FrameCB.F.Misc3.yz)), level(0.0)).xyz) * 0.20000000298023223876953125, float3(0.0)), float3(2.2000000476837158203125)), fast::clamp(precise::min(_1396.x, _1396.y) * 10.0, 0.0, 1.0));
+                break;
+            } while(false);
+            _1447 = mix(_1139, _1442.xyz, float3(_1442.w));
+        }
+        else
+        {
+            _1447 = _1139;
+        }
+        _1458 = mix(_1094, _1447, float3(precise::min(fast::clamp(precise::max(_1104.x, precise::max(_1104.y, _1104.z)) * _362, 0.0, 1.0), 0.60000002384185791015625)));
+    }
+    else
+    {
+        _1458 = _1094;
+    }
+    float3 _1461 = powr(_1458 / (_1458 + float3(1.0)), float3(0.4545454680919647216796875));
+    float3 _1484;
+    if (FrameCB.F.FogColor.w > 0.5)
+    {
+        _1484 = mix(_1461, FrameCB.F.FogColor.xyz, float3(fast::clamp((_379 - FrameCB.F.FogParams.x) / precise::max(FrameCB.F.FogParams.y - FrameCB.F.FogParams.x, 0.001000000047497451305389404296875), 0.0, 1.0) * FrameCB.F.FogParams.z));
+    }
+    else
+    {
+        _1484 = _1461;
+    }
+    float3 _1530;
+    if (Draws._m0[in.in_var_TEXCOORD6].DrawParams.w > 0.0)
+    {
+        float _1496 = (in.in_var_TEXCOORD0.y - Draws._m0[in.in_var_TEXCOORD6].SpawnParams.x) / precise::max(Draws._m0[in.in_var_TEXCOORD6].SpawnParams.y, 0.00999999977648258209228515625);
+        float _1499 = mix(-0.119999997317790985107421875, 1.12000000476837158203125, fast::clamp((1.0 - Draws._m0[in.in_var_TEXCOORD6].DrawParams.w) * 1.66666662693023681640625, 0.0, 1.0));
+        float _1501 = (_1496 - _1499) * 33.33333587646484375;
+        bool _1512;
+        if (_1501 > 0.0)
+        {
+            _1512 = fract(sin(dot(gl_FragCoord.xy, float2(12.98980045318603515625, 78.233001708984375))) * 43758.546875) < fast::clamp(_1501, 0.0, 1.0);
+        }
+        else
+        {
+            _1512 = false;
+        }
+        if (_1512)
+        {
+            discard_fragment();
+        }
+        float _1518 = 1.0 - fast::clamp((_1499 - _1496) * 8.3333339691162109375, 0.0, 1.0);
+        _1530 = _1484 + (Draws._m0[in.in_var_TEXCOORD6].SpawnColor.xyz * (((_1518 * _1518) * 2.5) + ((1.0 - fast::clamp((0.39999997615814208984375 - Draws._m0[in.in_var_TEXCOORD6].DrawParams.w) * 2.5, 0.0, 1.0)) * 0.3499999940395355224609375)));
+    }
+    else
+    {
+        _1530 = _1484;
+    }
+    float3 _1554;
+    if (Draws._m0[in.in_var_TEXCOORD6].DrawParams.y > 0.0)
+    {
+        float _1541 = fast::clamp((Draws._m0[in.in_var_TEXCOORD6].DrawParams.y - 0.550000011920928955078125) * 2.22222232818603515625, 0.0, 1.0);
+        bool _1551;
+        if (_1541 > 0.0)
+        {
+            _1551 = fract(sin(dot(gl_FragCoord.xy, float2(12.98980045318603515625, 78.233001708984375))) * 43758.546875) < _1541;
+        }
+        else
+        {
+            _1551 = false;
+        }
+        if (_1551)
+        {
+            discard_fragment();
+        }
+        _1554 = _1530 * (1.0 - fast::clamp(Draws._m0[in.in_var_TEXCOORD6].DrawParams.y * 2.857142925262451171875, 0.0, 1.0));
+    }
+    else
+    {
+        _1554 = _1530;
+    }
+    out.out_var_SV_Target0 = float4(_1554, (MaterialCB.MatFlags0.z == 2) ? _323 : 1.0);
+    return out;
+}
+

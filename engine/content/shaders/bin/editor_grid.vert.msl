@@ -1,0 +1,72 @@
+#pragma clang diagnostic ignored "-Wmissing-prototypes"
+#pragma clang diagnostic ignored "-Wmissing-braces"
+
+#include <metal_stdlib>
+#include <simd/simd.h>
+
+using namespace metal;
+
+template<typename T, size_t Num>
+struct spvUnsafeArray
+{
+    T elements[Num ? Num : 1];
+    
+    thread T& operator [] (size_t pos) thread
+    {
+        return elements[pos];
+    }
+    constexpr const thread T& operator [] (size_t pos) const thread
+    {
+        return elements[pos];
+    }
+    
+    device T& operator [] (size_t pos) device
+    {
+        return elements[pos];
+    }
+    constexpr const device T& operator [] (size_t pos) const device
+    {
+        return elements[pos];
+    }
+    
+    constexpr const constant T& operator [] (size_t pos) const constant
+    {
+        return elements[pos];
+    }
+    
+    threadgroup T& operator [] (size_t pos) threadgroup
+    {
+        return elements[pos];
+    }
+    constexpr const threadgroup T& operator [] (size_t pos) const threadgroup
+    {
+        return elements[pos];
+    }
+};
+
+struct type_GridVertCB
+{
+    float4x4 ViewProj;
+    float4 Plane;
+};
+
+constant spvUnsafeArray<float2, 6> _38 = spvUnsafeArray<float2, 6>({ float2(-1.0), float2(1.0, -1.0), float2(1.0), float2(-1.0), float2(1.0), float2(-1.0, 1.0) });
+
+struct VSMain_out
+{
+    float3 out_var_TEXCOORD0 [[user(locn0)]];
+    float4 gl_Position [[position]];
+};
+
+vertex VSMain_out VSMain(constant type_GridVertCB& GridVertCB [[buffer(0)]], uint gl_VertexIndex [[vertex_id]])
+{
+    VSMain_out out = {};
+    float _49 = GridVertCB.Plane.x + (_38[gl_VertexIndex].x * GridVertCB.Plane.w);
+    float _56 = GridVertCB.Plane.z + (_38[gl_VertexIndex].y * GridVertCB.Plane.w);
+    float4 _61 = GridVertCB.ViewProj * float4(_49, GridVertCB.Plane.y, _56, 1.0);
+    _61.z = _61.z + (1.9999999494757503271102905273438e-05 * _61.w);
+    out.gl_Position = _61;
+    out.out_var_TEXCOORD0 = float3(_49, GridVertCB.Plane.y, _56);
+    return out;
+}
+

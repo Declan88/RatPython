@@ -1,0 +1,60 @@
+#include <metal_stdlib>
+#include <simd/simd.h>
+
+using namespace metal;
+
+struct type_BeamFragmentCB
+{
+    float4 CameraPosTime;
+    float4 StyleParams;
+};
+
+struct PSMain_out
+{
+    float4 out_var_SV_Target0 [[color(0)]];
+};
+
+struct PSMain_in
+{
+    float in_var_TEXCOORD1 [[user(locn1)]];
+    float in_var_TEXCOORD2 [[user(locn2), flat]];
+    float in_var_TEXCOORD4 [[user(locn4), flat]];
+    float3 in_var_TEXCOORD5 [[user(locn5)]];
+    float in_var_TEXCOORD6 [[user(locn6), center_no_perspective]];
+    float in_var_TEXCOORD7 [[user(locn7), center_no_perspective]];
+    float in_var_TEXCOORD8 [[user(locn8), flat]];
+};
+
+fragment PSMain_out PSMain(PSMain_in in [[stage_in]], constant type_BeamFragmentCB& BeamFragmentCB [[buffer(0)]])
+{
+    PSMain_out out = {};
+    float _74 = (in.in_var_TEXCOORD4 * 91.0) + (floor((1.0 - sqrt(precise::max(in.in_var_TEXCOORD2, 0.0))) * 4.0) * 17.0);
+    float _76 = floor(in.in_var_TEXCOORD6 * 1.0526316165924072265625);
+    float2 _77 = float2(in.in_var_TEXCOORD6, in.in_var_TEXCOORD7);
+    float _78 = _76 - 1.0;
+    float _79 = _78 * 0.949999988079071044921875;
+    float _87 = fract((((_78 * 1.37000000476837158203125) + _74) * 0.103100001811981201171875) + 0.37000000476837158203125);
+    float _89 = _87 * (_87 + 33.3300018310546875);
+    float2 _97 = float2(_79, (((fract(_89 * (_89 + _89)) * 2.0) - 1.0) * 0.62000000476837158203125) * smoothstep(0.0, 0.25, precise::min(_79, in.in_var_TEXCOORD8 - _79)));
+    float _98 = _76 * 0.949999988079071044921875;
+    float _106 = fract((((_76 * 1.37000000476837158203125) + _74) * 0.103100001811981201171875) + 0.37000000476837158203125);
+    float _108 = _106 * (_106 + 33.3300018310546875);
+    float2 _116 = float2(_98, (((fract(_108 * (_108 + _108)) * 2.0) - 1.0) * 0.62000000476837158203125) * smoothstep(0.0, 0.25, precise::min(_98, in.in_var_TEXCOORD8 - _98)));
+    float _117 = _76 + 1.0;
+    float _118 = _117 * 0.949999988079071044921875;
+    float _126 = fract((((_117 * 1.37000000476837158203125) + _74) * 0.103100001811981201171875) + 0.37000000476837158203125);
+    float _128 = _126 * (_126 + 33.3300018310546875);
+    float2 _136 = float2(_118, (((fract(_128 * (_128 + _128)) * 2.0) - 1.0) * 0.62000000476837158203125) * smoothstep(0.0, 0.25, precise::min(_118, in.in_var_TEXCOORD8 - _118)));
+    float _137 = _76 + 2.0;
+    float _138 = _137 * 0.949999988079071044921875;
+    float _146 = fract((((_137 * 1.37000000476837158203125) + _74) * 0.103100001811981201171875) + 0.37000000476837158203125);
+    float _148 = _146 * (_146 + 33.3300018310546875);
+    float2 _157 = _116 - _97;
+    float2 _168 = _136 - _116;
+    float2 _179 = float2(_138, (((fract(_148 * (_148 + _148)) * 2.0) - 1.0) * 0.62000000476837158203125) * smoothstep(0.0, 0.25, precise::min(_138, in.in_var_TEXCOORD8 - _138))) - _136;
+    float _191 = precise::min(length(_77 - (_97 + (_157 * fast::clamp(dot(_77 - _97, _157) / precise::max(dot(_157, _157), 9.9999999747524270787835121154785e-07), 0.0, 1.0)))), precise::min(length(_77 - (_116 + (_168 * fast::clamp(dot(_77 - _116, _168) / precise::max(dot(_168, _168), 9.9999999747524270787835121154785e-07), 0.0, 1.0)))), length(_77 - (_136 + (_179 * fast::clamp(dot(_77 - _136, _179) / precise::max(dot(_179, _179), 9.9999999747524270787835121154785e-07), 0.0, 1.0))))));
+    float _193 = 1.0 - smoothstep(0.0, 0.085000000894069671630859375, _191);
+    out.out_var_SV_Target0 = float4(((((mix(float3(0.300000011920928955078125, 0.64999997615814208984375, 1.0), float3(0.920000016689300537109375, 0.980000019073486328125, 1.0), float3(_193)) * (_193 + (powr(1.0 - smoothstep(0.0, 0.4199999868869781494140625, _191), 2.0) * 0.60000002384185791015625))) * smoothstep(0.0, 0.25, in.in_var_TEXCOORD1)) * in.in_var_TEXCOORD2) * 2.400000095367431640625) * precise::min(1.0 + (distance(in.in_var_TEXCOORD5, BeamFragmentCB.CameraPosTime.xyz) * 0.0199999995529651641845703125), 4.0), 1.0);
+    return out;
+}
+

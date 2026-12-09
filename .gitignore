@@ -9,6 +9,9 @@ engine/native/sdl3/src/
 engine/native/sdl3/build/
 # Build output and IDE state
 bin/
+# ...but the compiled shaders are source for the build (Rat.ShaderCompiler makes them; the Mac build needs them)
+!engine/content/shaders/bin/
+!ratwar/assets/shaders/bin/
 obj/
 .vs/
 *.user

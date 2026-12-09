@@ -1,0 +1,158 @@
+#pragma clang diagnostic ignored "-Wmissing-prototypes"
+#pragma clang diagnostic ignored "-Wmissing-braces"
+
+#include <metal_stdlib>
+#include <simd/simd.h>
+
+using namespace metal;
+
+template<typename T, size_t Num>
+struct spvUnsafeArray
+{
+    T elements[Num ? Num : 1];
+    
+    thread T& operator [] (size_t pos) thread
+    {
+        return elements[pos];
+    }
+    constexpr const thread T& operator [] (size_t pos) const thread
+    {
+        return elements[pos];
+    }
+    
+    device T& operator [] (size_t pos) device
+    {
+        return elements[pos];
+    }
+    constexpr const device T& operator [] (size_t pos) const device
+    {
+        return elements[pos];
+    }
+    
+    constexpr const constant T& operator [] (size_t pos) const constant
+    {
+        return elements[pos];
+    }
+    
+    threadgroup T& operator [] (size_t pos) threadgroup
+    {
+        return elements[pos];
+    }
+    constexpr const threadgroup T& operator [] (size_t pos) const threadgroup
+    {
+        return elements[pos];
+    }
+};
+
+struct Particle
+{
+    float4 CenterRadius;
+    float4 Color;
+    float4 VelTrail;
+    float4 RotCell;
+};
+
+struct type_StructuredBuffer_Particle
+{
+    Particle _m0[1];
+};
+
+struct type_StructuredBuffer_v4float
+{
+    float4 _m0[1];
+};
+
+struct type_ParticleCB
+{
+    float4x4 ViewProj;
+    float4 RightFade;
+    float4 Up;
+    float4 CamPos;
+    int4 First;
+};
+
+constant spvUnsafeArray<float2, 6> _62 = spvUnsafeArray<float2, 6>({ float2(-1.0), float2(1.0, -1.0), float2(1.0), float2(-1.0), float2(1.0), float2(-1.0, 1.0) });
+
+struct VSMain_out
+{
+    float2 out_var_TEXCOORD0 [[user(locn0)]];
+    float4 out_var_TEXCOORD1 [[user(locn1)]];
+    float4 gl_Position [[position]];
+};
+
+vertex VSMain_out VSMain(const device type_StructuredBuffer_Particle& Particles [[buffer(1)]], constant type_ParticleCB& ParticleCB [[buffer(0)]], const device type_StructuredBuffer_v4float& Rects [[buffer(2)]], uint gl_VertexIndex [[vertex_id]])
+{
+    VSMain_out out = {};
+    uint _74 = uint(ParticleCB.First.x) + (gl_VertexIndex / 6u);
+    float4 _79 = Particles._m0[_74].Color;
+    uint _84 = gl_VertexIndex % 6u;
+    float2 _88 = (_62[_84] * 0.5) + float2(0.5);
+    bool _92 = Particles._m0[_74].VelTrail.w > 0.0;
+    float3 _155;
+    float2 _156;
+    if (_92)
+    {
+        float _97 = length(Particles._m0[_74].VelTrail.xyz);
+        float3 _104;
+        if (_97 > 9.9999999747524270787835121154785e-07)
+        {
+            _104 = Particles._m0[_74].VelTrail.xyz / float3(_97);
+        }
+        else
+        {
+            _104 = float3(0.0, 1.0, 0.0);
+        }
+        float3 _109 = cross(_104, ParticleCB.CamPos.xyz - Particles._m0[_74].CenterRadius.xyz);
+        float _110 = length(_109);
+        float3 _120;
+        if (_110 > 9.9999999747524270787835121154785e-07)
+        {
+            _120 = _109 / float3(_110);
+        }
+        else
+        {
+            _120 = ParticleCB.RightFade.xyz;
+        }
+        float _123 = 1.0 - _88.x;
+        _155 = (Particles._m0[_74].CenterRadius.xyz - ((_104 * Particles._m0[_74].VelTrail.w) * _123)) + ((_120 * _62[_84].y) * Particles._m0[_74].CenterRadius.w);
+        _156 = float2((_62[_84].y * 0.5) + 0.5, _123);
+    }
+    else
+    {
+        float _134 = cos(Particles._m0[_74].RotCell.x);
+        float _135 = sin(Particles._m0[_74].RotCell.x);
+        _155 = Particles._m0[_74].CenterRadius.xyz + (((ParticleCB.RightFade.xyz * ((_134 * _62[_84].x) - (_135 * _62[_84].y))) + (ParticleCB.Up.xyz * ((_135 * _62[_84].x) + (_134 * _62[_84].y)))) * Particles._m0[_74].CenterRadius.w);
+        _156 = _88;
+    }
+    uint _159 = uint(Particles._m0[_74].RotCell.y + 0.5);
+    float4 _177 = ParticleCB.ViewProj * float4(_155, 1.0);
+    float4 _205;
+    float4 _206;
+    if (ParticleCB.RightFade.w > 0.0)
+    {
+        float _188;
+        if (_92)
+        {
+            _188 = precise::max(Particles._m0[_74].CenterRadius.w, Particles._m0[_74].VelTrail.w * 0.5);
+        }
+        else
+        {
+            _188 = Particles._m0[_74].CenterRadius.w;
+        }
+        float _198 = fast::clamp(((ParticleCB.RightFade.w * 2.0) - (_188 / precise::max(distance(Particles._m0[_74].CenterRadius.xyz, ParticleCB.CamPos.xyz), 0.001000000047497451305389404296875))) / ParticleCB.RightFade.w, 0.0, 1.0);
+        float4 _201 = _79;
+        _201.w = _79.w * _198;
+        _205 = select(_177, float4(2.0, 2.0, 2.0, 1.0), bool4(_198 <= 0.0));
+        _206 = _201;
+    }
+    else
+    {
+        _205 = _177;
+        _206 = _79;
+    }
+    out.gl_Position = _205;
+    out.out_var_TEXCOORD0 = float2(mix(Rects._m0[_159].x, Rects._m0[_159].z, _156.x), mix(Rects._m0[_159].w, Rects._m0[_159].y, _156.y));
+    out.out_var_TEXCOORD1 = _206;
+    return out;
+}
+
