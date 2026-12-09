@@ -1,0 +1,48 @@
+// RatWar's Steam upload (steamcmd +run_app_build), filled in by ratwar\build\Build.ps1 -Upload: it replaces the
+// {TOKENS} and writes the result to ratwar\build\out_steam\app_build.vdf, so this file never names a machine's folders.
+//   {DESC}         "RatWar <version> (C#)"
+//   {PREVIEW}      1 with -Preview (steamcmd checks the mapping and reports sizes, uploads nothing), else 0
+//   {WIN_CONTENT}  -SteamContent, the folder Build.ps1 mirrored the Windows build into
+//   {MAC_CONTENT}  -SteamMacContent, the unzipped RatWar.app's folder (the macOS workflow's artifact)
+//   {OUTPUT}       steamcmd's build cache and logs
+// The lines between "mac-begin" and "mac-end" go when there is no -SteamMacContent: that upload leaves the macOS
+// depot as it was. No SetLive: a build goes live by hand on the Steamworks site.
+//
+// App 5436340 is the Playtest app (players own it, not 5436290: Steam launches the game as it and sets SteamAppId,
+// which SteamOnlineSession keeps). Depot 5436341 is Windows, 5436342 macOS.
+"AppBuild"
+{
+	"AppID" "5436340"
+	"Desc" "{DESC}"
+	"verbose" "0"
+	"preview" "{PREVIEW}"
+	"ContentRoot" "{WIN_CONTENT}"
+	"BuildOutput" "{OUTPUT}"
+
+	"Depots"
+	{
+		"5436341" // Windows
+		{
+			"FileMapping"
+			{
+				"LocalPath" "*"
+				"DepotPath" "."
+				"recursive" "1"
+			}
+			"FileExclusion" "*.vdf"
+			"FileExclusion" "*.pdb"
+		}
+		// mac-begin
+		"5436342" // macOS
+		{
+			"FileMapping"
+			{
+				"LocalPath" "{MAC_CONTENT}\*"
+				"DepotPath" "."
+				"recursive" "1"
+			}
+			"FileExclusion" "*.vdf"
+		}
+		// mac-end
+	}
+}

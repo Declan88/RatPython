@@ -1,0 +1,24 @@
+{
+  "format": 1,
+  "actors": [
+    {
+      "class": "WorldSettings",
+      "name": "WorldSettings",
+      "props": { "DefaultGameMode": "MainMenuGameMode" }
+    },
+    {
+      "class": "SkyLight",
+      "name": "Sky",
+      "components": {
+        "Light": {
+          "SkyTexture": "textures/skybox/menu.png", "Exposure": 1, "AmbientIntensity": 3,
+          "FlatSpan": 180, "SpinSpeed": 10, "RelativeRotation": [0, -40, 0]
+        }
+      }
+    },
+    {
+      "class": "MenuStage",
+      "name": "Stage"
+    }
+  ]
+}

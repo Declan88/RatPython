@@ -1,0 +1,20 @@
+{
+  "//": "Shader programs compiled by tools/Rat.ShaderCompiler. Each vertex and fragment variant (a list of #defines) is compiled separately; bin/ gets {name}[_{define}...].{vert|frag}.spv and a .json beside it with SDL resource counts. A file with no list for a stage has no such stage (beam styles are fragment-only).",
+  "shaders": [
+    { "file": "lit.hlsl",             "vert": [[], ["SKINNED"], ["MORPH"], ["SKINNED", "MORPH"]], "frag": [[], ["DEPTH_OUT"]] },
+    { "file": "depth.hlsl",           "vert": [[], ["SKINNED"], ["MORPH"], ["SKINNED", "MORPH"]], "frag": [[], ["ALPHA_TEST"]] },
+    { "file": "sky.hlsl",             "vert": [[]], "frag": [[], ["DEPTH_OUT"]] },
+    { "file": "glow.hlsl",            "vert": [[]], "frag": [[]] },
+    { "file": "post.hlsl",            "vert": [[]], "frag": [["BLUR"], ["ADD"]] },
+    { "file": "unlit.hlsl",           "vert": [[]], "frag": [[]] },
+    { "file": "lightmap_bake.hlsl",   "vert": [[]], "frag": [[]] },
+    { "file": "lightmap_caster.hlsl", "vert": [[]], "frag": [[], ["ALPHA_TEST"]] },
+    { "file": "lightmap_post.hlsl",   "vert": [[]], "frag": [["DILATE"], ["SPLIT"]] },
+    { "file": "beam.hlsl",            "vert": [[]] },
+    { "file": "beam_solid.hlsl",      "frag": [[]] },
+    { "file": "particle.hlsl",        "vert": [[]], "frag": [[]] },
+    { "file": "ui.hlsl",              "vert": [[]], "frag": [[]] },
+    { "file": "imgui.hlsl",           "vert": [[]], "frag": [[]] },
+    { "file": "editor_grid.hlsl",     "vert": [[]], "frag": [[]] }
+  ]
+}

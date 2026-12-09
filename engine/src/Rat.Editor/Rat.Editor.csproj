@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>Rat.Editor</RootNamespace>
+    <AssemblyName>RatEditor</AssemblyName>
+    <IsAotCompatible>false</IsAotCompatible>
+    <ApplicationIcon>..\..\..\ratwar\assets\icon\icon.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Rat.Engine\Rat.Engine.csproj" />
+    <ProjectReference Include="..\..\..\ratwar\src\Rat.Game\Rat.Game.csproj" />
+    <PackageReference Include="ImGui.NET" Version="1.91.6.1" />
+  </ItemGroup>
+</Project>

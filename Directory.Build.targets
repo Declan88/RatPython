@@ -1,0 +1,18 @@
+<Project>
+  <!-- Windows: our own SDL3.dll (engine/native/sdl3/build.ps1: SDL at the commit ppy.SDL3-CS ships, with fixes it lacks,
+       such as D3D12 descriptor heap overflow) replaces the package's, in builds (runtimes/win-x64/native) and win-x64
+       publishes alike. -->
+  <PropertyGroup>
+    <RatSdl3Dll>$(MSBuildThisFileDirectory)engine\native\win-x64\SDL3.dll</RatSdl3Dll>
+  </PropertyGroup>
+  <Target Name="RatPatchedSdl3" AfterTargets="ResolvePackageAssets" Condition="$([MSBuild]::IsOSPlatform('Windows')) And Exists('$(RatSdl3Dll)')">
+    <ItemGroup>
+      <_RatSdlTargets Include="@(RuntimeTargetsCopyLocalItems)" Condition="'%(Filename)%(Extension)' == 'SDL3.dll' And '%(RuntimeTargetsCopyLocalItems.RuntimeIdentifier)' == 'win-x64'" />
+      <RuntimeTargetsCopyLocalItems Remove="@(_RatSdlTargets)" />
+      <RuntimeTargetsCopyLocalItems Include="@(_RatSdlTargets->'$(RatSdl3Dll)')" />
+      <_RatSdlNative Include="@(NativeCopyLocalItems)" Condition="'%(Filename)%(Extension)' == 'SDL3.dll' And '$(RuntimeIdentifier)' == 'win-x64'" />
+      <NativeCopyLocalItems Remove="@(_RatSdlNative)" />
+      <NativeCopyLocalItems Include="@(_RatSdlNative->'$(RatSdl3Dll)')" />
+    </ItemGroup>
+  </Target>
+</Project>

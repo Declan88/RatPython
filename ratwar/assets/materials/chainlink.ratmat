@@ -1,0 +1,6 @@
+{
+  "From": "models/map/mainmap.glb#cs_havana/{fence3",
+  "TileSize": 2,
+  "AlphaMode": "Mask",
+  "DoubleSided": true
+}

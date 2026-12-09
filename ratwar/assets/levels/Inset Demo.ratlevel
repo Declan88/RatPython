@@ -1,0 +1,283 @@
+{
+  "format": 1,
+  "actors": [
+    {
+      "class": "DirectionalLight",
+      "name": "Sun",
+      "id": "de936b145a1b4742a52b1d66bc1c2d9f",
+      "components": {
+        "Light": {
+          "RelativeLocation": [
+            -2,
+            6,
+            -4
+          ],
+          "RelativeRotation": [
+            -0.33036608,
+            0.24321035,
+            0.088521324,
+            0.90767336
+          ]
+        }
+      }
+    },
+    {
+      "class": "SkyLight",
+      "name": "Sky",
+      "id": "0fdc19f53eb34bf3a1070cfa91a0f1a3",
+      "components": {
+        "Light": {
+          "RelativeLocation": [
+            2,
+            6,
+            -4
+          ]
+        }
+      }
+    },
+    {
+      "class": "FloorSlabActor",
+      "name": "Floor",
+      "id": "0aa5a8bbad3449b48181cdf70299deea",
+      "props": {
+        "LightmapScale": 3,
+        "Outline": [
+          {
+            "Position": [
+              -10,
+              -10
+            ]
+          },
+          {
+            "Position": [
+              10,
+              -10
+            ]
+          },
+          {
+            "Position": [
+              10,
+              10
+            ]
+          },
+          {
+            "Position": [
+              -10,
+              10
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "class": "WorldSettings",
+      "name": "WorldSettings",
+      "id": "d358aa2d09334143b538056cb08f92dc"
+    },
+    {
+      "class": "BuildingActor",
+      "name": "BuildingActor",
+      "id": "f58399eb9e5b402c951439bbf9f37371",
+      "props": {
+        "LightmapScale": 2,
+        "Footprint": [
+          {
+            "Position": [
+              -2.5,
+              0
+            ]
+          },
+          {
+            "Position": [
+              10,
+              0
+            ]
+          },
+          {
+            "Position": [
+              10,
+              8
+            ]
+          },
+          {
+            "Position": [
+              -2.5,
+              8
+            ]
+          }
+        ],
+        "Openings": [
+          {
+            "Position": 30.5,
+            "Width": 1.1,
+            "Height": 2.2
+          }
+        ],
+        "Borders": [
+          {
+            "Points": [
+              {
+                "Position": [
+                  5,
+                  0.2
+                ]
+              },
+              {
+                "Position": [
+                  5,
+                  7.8
+                ]
+              }
+            ]
+          },
+          {
+            "Points": [
+              {
+                "Position": [
+                  5,
+                  3.9999998
+                ]
+              },
+              {
+                "Position": [
+                  9.8,
+                  4
+                ]
+              }
+            ]
+          },
+          {
+            "Points": [
+              {
+                "Position": [
+                  2.5,
+                  0.2
+                ]
+              },
+              {
+                "Position": [
+                  2.5,
+                  7.8
+                ]
+              }
+            ]
+          },
+          {
+            "Points": [
+              {
+                "Position": [
+                  5.5,
+                  0.7
+                ]
+              },
+              {
+                "Position": [
+                  9.3,
+                  0.7
+                ]
+              },
+              {
+                "Position": [
+                  9.3,
+                  3.5
+                ]
+              },
+              {
+                "Position": [
+                  5.5,
+                  3.4999995
+                ]
+              }
+            ],
+            "Closed": true
+          },
+          {
+            "Points": [
+              {
+                "Position": [
+                  6.5,
+                  1.6999999
+                ]
+              },
+              {
+                "Position": [
+                  8.3,
+                  1.6999999
+                ]
+              },
+              {
+                "Position": [
+                  8.3,
+                  2.5
+                ]
+              },
+              {
+                "Position": [
+                  6.5,
+                  2.4999995
+                ]
+              }
+            ],
+            "Closed": true
+          }
+        ],
+        "Zones": [
+          {
+            "Seed": [
+              7.4,
+              2.1
+            ],
+            "FloorHeight": 1.2
+          },
+          {
+            "Seed": [
+              7.4,
+              5.8999996
+            ],
+            "FloorHeight": 1.4
+          },
+          {
+            "Seed": [
+              2.6,
+              3.9999998
+            ],
+            "FloorHeight": 0.056,
+            "FloorSlope": [
+              0.56,
+              0
+            ]
+          },
+          {
+            "Seed": [
+              1.3499999,
+              3.9999998
+            ]
+          },
+          {
+            "Seed": [
+              8.033334,
+              0.36666667
+            ],
+            "FloorHeight": 1.4
+          },
+          {
+            "Seed": [
+              7.7000003,
+              1.0333333
+            ],
+            "FloorHeight": 1.2
+          }
+        ]
+      },
+      "components": {
+        "Root": {
+          "RelativeLocation": [
+            -5,
+            0,
+            -4
+          ]
+        }
+      }
+    }
+  ]
+}

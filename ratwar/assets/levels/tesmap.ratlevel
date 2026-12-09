@@ -1,0 +1,164 @@
+{
+  "format": 1,
+  "actors": [
+    {
+      "class": "DirectionalLight",
+      "name": "Sun",
+      "id": "6a5e9a77fee841fd9f6f1ff84eabfb93",
+      "components": {
+        "Light": {
+          "RelativeLocation": [
+            -2,
+            6,
+            -4
+          ],
+          "RelativeRotation": [
+            -0.33036608,
+            0.24321035,
+            0.088521324,
+            0.90767336
+          ]
+        }
+      }
+    },
+    {
+      "class": "SkyLight",
+      "name": "Sky",
+      "id": "6ba82343715a47e684068bb18b848ad5",
+      "components": {
+        "Light": {
+          "RelativeLocation": [
+            2,
+            6,
+            -4
+          ]
+        }
+      }
+    },
+    {
+      "class": "FloorSlabActor",
+      "name": "Floor",
+      "id": "a03b3768b9824b48b4e67dcf16cdfd70",
+      "props": {
+        "LightmapScale": 2,
+        "Outline": [
+          {
+            "Position": [
+              -10,
+              -10
+            ]
+          },
+          {
+            "Position": [
+              10,
+              -10
+            ]
+          },
+          {
+            "Position": [
+              10,
+              10
+            ]
+          },
+          {
+            "Position": [
+              -10,
+              10
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "class": "WorldSettings",
+      "name": "WorldSettings",
+      "id": "30427059a7a04693aa8347d779be3630"
+    },
+    {
+      "class": "BuildingActor",
+      "name": "BuildingActor",
+      "id": "9de2861cd58c45179d4c80b0425257b9",
+      "props": {
+        "Footprint": [
+          {},
+          {
+            "Position": [
+              10,
+              0
+            ]
+          },
+          {
+            "Position": [
+              10,
+              11
+            ]
+          },
+          {
+            "Position": [
+              0,
+              11.5
+            ]
+          }
+        ],
+        "Openings": [
+          {
+            "Position": 35.1,
+            "Width": 4.47,
+            "Height": 11.1
+          }
+        ],
+        "Interior": [
+          {
+            "Start": [
+              5,
+              0.2
+            ],
+            "End": [
+              5,
+              4
+            ]
+          },
+          {
+            "Start": [
+              5,
+              4
+            ],
+            "End": [
+              0.2,
+              4
+            ],
+            "Openings": [
+              {
+                "Position": 2.5
+              }
+            ]
+          },
+          {
+            "Start": [
+              9.8,
+              4
+            ],
+            "End": [
+              5,
+              4
+            ],
+            "Openings": [
+              {
+                "Position": 2.5
+              }
+            ]
+          }
+        ]
+      },
+      "components": {
+        "Root": {
+          "RelativeLocation": [
+            -7,
+            0,
+            -4.5
+          ]
+        }
+      }
+    }
+  ]
+}

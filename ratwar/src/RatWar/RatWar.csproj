@@ -1,0 +1,78 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The game executable: a thin launcher that boots the engine with RatWar's game instance. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>RatWar</RootNamespace>
+    <AssemblyName>RatWar</AssemblyName>
+    <ApplicationIcon>..\..\assets\icon\icon.ico</ApplicationIcon>
+    <PublishAot>true</PublishAot>
+    <OptimizationPreference>Speed</OptimizationPreference>
+    <IlcInstructionSet Condition="'$(RuntimeIdentifier)' == 'win-x64'">x86-64-v3</IlcInstructionSet>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\engine\src\Rat.Engine\Rat.Engine.csproj" />
+    <ProjectReference Include="..\Rat.Game\Rat.Game.csproj" />
+  </ItemGroup>
+  <!-- NativeAOT trims what nothing calls directly; BepuPhysics makes its solver type processors with
+       Activator.CreateInstance, and Steamworks.NET finds callback structs by attribute and marshals them by type, so
+       both are kept whole. -->
+  <ItemGroup>
+    <TrimmerRootAssembly Include="BepuPhysics" />
+    <TrimmerRootAssembly Include="Steamworks.NET" />
+  </ItemGroup>
+  <!-- Dev runs read loose assets straight from the game's assets folder (and engine/content) (see Rat.Core.Vfs); steam_appid.txt makes
+       Steam treat a dev run as the game. Published builds get packed assets from build/Build.ps1 instead. -->
+  <ItemGroup>
+    <None Include="..\..\steam_appid.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+  <!-- The packed-asset key (ratwar/asset_key.bin, made by Rat.Packer, git-ignored) goes inside the exe, so a build with
+       packed assets can read them. A machine without the key builds a game that only reads loose assets. -->
+  <PropertyGroup>
+    <AssetKeyFile Condition="'$(AssetKeyFile)' == ''">$(MSBuildProjectDirectory)\..\..\asset_key.bin</AssetKeyFile>
+  </PropertyGroup>
+  <ItemGroup Condition="Exists('$(AssetKeyFile)')">
+    <EmbeddedResource Include="$(AssetKeyFile)" LogicalName="asset_key" />
+  </ItemGroup>
+
+  <!-- Steamworks.NET's package has a macOS build only for osx-x64, so an osx-arm64 build would get the default (the
+       Windows one: it loads steam_api64 and lays out Steam's structs with Windows packing). Its osx-x64 build is plain
+       managed code, right for any Mac: swap it in. -->
+  <Target Name="SteamworksForMac" AfterTargets="ResolvePackageAssets" Condition="$(RuntimeIdentifier.StartsWith('osx'))">
+    <ItemGroup>
+      <_SteamworksDefault Include="@(RuntimeCopyLocalItems)" Condition="'%(RuntimeCopyLocalItems.NuGetPackageId)' == 'Steamworks.NET'" />
+    </ItemGroup>
+    <PropertyGroup>
+      <_SteamworksMac>$(NuGetPackageRoot)steamworks.net/%(_SteamworksDefault.NuGetPackageVersion)/runtimes/osx-x64/lib/netstandard2.1/Steamworks.NET.dll</_SteamworksMac>
+    </PropertyGroup>
+    <Error Condition="!Exists('$(_SteamworksMac)')" Text="Steamworks.NET for macOS not found at $(_SteamworksMac)" />
+    <ItemGroup>
+      <RuntimeCopyLocalItems Remove="@(_SteamworksDefault)" />
+      <RuntimeCopyLocalItems Include="@(_SteamworksDefault->'$(_SteamworksMac)')" />
+    </ItemGroup>
+  </Target>
+
+  <!-- GPU preference (published Windows builds): native/gpu_preference.c compiled with the Build Tools' cl.exe (found with
+       vswhere, as NativeAOT finds its linker) and linked into the exe, whose export table then carries
+       NvOptimusEnablement and AmdPowerXpressRequestHighPerformance. -->
+  <Target Name="GpuPreference" BeforeTargets="LinkNative" Condition="'$(PublishAot)' == 'true' and $(RuntimeIdentifier.StartsWith('win'))">
+    <PropertyGroup>
+      <_VsWhere>$(MSBuildProgramFiles32)\Microsoft Visual Studio\Installer\vswhere.exe</_VsWhere>
+      <_GpuObj>$(IntermediateOutputPath)gpu_preference.obj</_GpuObj>
+    </PropertyGroup>
+    <Exec Command="&quot;$(_VsWhere)&quot; -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath" ConsoleToMSBuild="true" StandardOutputImportance="low">
+      <Output TaskParameter="ConsoleOutput" PropertyName="_VsPath" />
+    </Exec>
+    <ItemGroup>
+      <_ClExe Include="$(_VsPath)\VC\Tools\MSVC\*\bin\Hostx64\x64\cl.exe" />
+    </ItemGroup>
+    <PropertyGroup>
+      <_Cl>%(_ClExe.FullPath)</_Cl>
+    </PropertyGroup>
+    <Error Condition="'$(_Cl)' == ''" Text="GPU preference: no cl.exe in the Visual Studio Build Tools (install the C++ x64 tools)" />
+    <Exec Command="&quot;$(_Cl)&quot; /nologo /c /O1 /Fo&quot;$(_GpuObj)&quot; &quot;$(MSBuildProjectDirectory)\native\gpu_preference.c&quot;" />
+    <ItemGroup>
+      <!-- A linker argument (NativeLibrary items were turned into arguments in an earlier step). -->
+      <LinkerArg Include="&quot;$(_GpuObj)&quot;" />
+    </ItemGroup>
+  </Target>
+</Project>

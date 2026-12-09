@@ -1,0 +1,349 @@
+{
+  "format": 1,
+  "actors": [
+    {
+      "class": "WorldSettings",
+      "name": "WorldSettings",
+      "id": "c8b05d43ed9540b6acc3743511a722e7"
+    },
+    {
+      "class": "BuildingActor",
+      "name": "BuildingActor",
+      "id": "8d3ee7718c514722994379eb81b09683",
+      "props": {
+        "Footprint": [
+          {
+            "Position": [
+              28,
+              23.5
+            ]
+          },
+          {
+            "Position": [
+              9.999999,
+              23.5
+            ]
+          },
+          {
+            "Position": [
+              10,
+              8
+            ]
+          },
+          {
+            "Position": [
+              0,
+              8
+            ]
+          },
+          {
+            "Position": [
+              0,
+              -2
+            ]
+          },
+          {
+            "Position": [
+              10,
+              -2
+            ]
+          },
+          {
+            "Position": [
+              10,
+              -1
+            ]
+          },
+          {
+            "Position": [
+              35,
+              -1
+            ]
+          },
+          {
+            "Position": [
+              35,
+              16.5
+            ]
+          },
+          {
+            "Position": [
+              28,
+              16.5
+            ]
+          }
+        ],
+        "Storeys": 2,
+        "FootprintStoreys": 1,
+        "Parts": [
+          {
+            "Points": [
+              {
+                "Position": [
+                  -1.5,
+                  14.5
+                ]
+              },
+              {
+                "Position": [
+                  3.5,
+                  14.5
+                ]
+              },
+              {
+                "Position": [
+                  3.5,
+                  19.5
+                ]
+              },
+              {
+                "Position": [
+                  -1.5,
+                  19.5
+                ]
+              }
+            ]
+          },
+          {
+            "Points": [
+              {
+                "Position": [
+                  -1.5,
+                  14.5
+                ]
+              },
+              {
+                "Position": [
+                  3.5,
+                  14.5
+                ]
+              },
+              {
+                "Position": [
+                  3.5,
+                  20
+                ]
+              },
+              {
+                "Position": [
+                  -1.5,
+                  20
+                ]
+              }
+            ],
+            "Storey": 1
+          }
+        ],
+        "Openings": [
+          {
+            "Position": 58.5,
+            "Width": 5,
+            "Height": 2.2
+          },
+          {
+            "Position": 48.5,
+            "Width": 5,
+            "Height": 2.2
+          },
+          {
+            "Position": 38.5,
+            "Width": 5,
+            "Height": 2.2
+          }
+        ],
+        "Interior": [
+          {
+            "Start": [
+              10,
+              5.8
+            ],
+            "End": [
+              10,
+              -0.8
+            ],
+            "Thickness": 0.4,
+            "Openings": [
+              {
+                "Position": 3.3000002,
+                "Width": 5,
+                "Height": 2.2
+              }
+            ]
+          },
+          {
+            "Start": [
+              10,
+              7.8
+            ],
+            "End": [
+              10,
+              6
+            ],
+            "Thickness": 0.4
+          },
+          {
+            "Start": [
+              10,
+              6
+            ],
+            "End": [
+              28,
+              6
+            ],
+            "Thickness": 0.4,
+            "Openings": [
+              {
+                "Position": 8.5,
+                "Width": 4.5
+              }
+            ]
+          },
+          {
+            "Start": [
+              28,
+              6
+            ],
+            "End": [
+              28,
+              16.3
+            ],
+            "Thickness": 0.4,
+            "Openings": [
+              {
+                "Position": 6.75,
+                "Width": 4.5
+              }
+            ]
+          }
+        ],
+        "Borders": [
+          {
+            "Points": [
+              {
+                "Position": [
+                  8.3,
+                  0.7000001
+                ]
+              },
+              {
+                "Position": [
+                  8.3,
+                  0.7000001
+                ]
+              },
+              {
+                "Position": [
+                  8.3,
+                  4.3
+                ]
+              },
+              {
+                "Position": [
+                  8.299998,
+                  4.3
+                ]
+              },
+              {
+                "Position": [
+                  8.299999,
+                  6.3
+                ]
+              },
+              {
+                "Position": [
+                  1.6999999,
+                  6.3
+                ]
+              },
+              {
+                "Position": [
+                  1.7000002,
+                  -0.30000007
+                ]
+              },
+              {
+                "Position": [
+                  8.3,
+                  -0.29999983
+                ]
+              }
+            ],
+            "Closed": true
+          },
+          {
+            "Points": [
+              {
+                "Position": [
+                  6.799999,
+                  4.8
+                ]
+              },
+              {
+                "Position": [
+                  3.1999998,
+                  4.8
+                ]
+              },
+              {
+                "Position": [
+                  3.2,
+                  1.1999997
+                ]
+              },
+              {
+                "Position": [
+                  6.8,
+                  1.2
+                ]
+              }
+            ],
+            "Closed": true
+          }
+        ],
+        "Zones": [
+          {
+            "Seed": [
+              5,
+              3
+            ],
+            "CeilingHeight": 3.75
+          },
+          {
+            "Seed": [
+              7.799999,
+              3.6000004
+            ],
+            "TaperCeiling": true
+          },
+          {
+            "Seed": [
+              19,
+              13.4
+            ],
+            "CeilingHeight": 4.05,
+            "CeilingSlope": [
+              -0.0453,
+              0
+            ]
+          },
+          {
+            "Seed": [
+              1,
+              17
+            ],
+            "CeilingHeight": 10.35
+          }
+        ]
+      },
+      "components": {
+        "Root": {
+          "RelativeLocation": [
+            -23.5,
+            0,
+            -4.5
+          ]
+        }
+      }
+    }
+  ]
+}

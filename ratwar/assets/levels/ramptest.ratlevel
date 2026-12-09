@@ -1,0 +1,156 @@
+{
+ "format": 1,
+ "actors": [
+  {
+   "class": "DirectionalLight",
+   "name": "Sun",
+   "id": "9dbb7a9acbbc4bfc82e826ee74094ca1",
+   "components": {
+    "Light": {
+     "RelativeLocation": [
+      -2,
+      6,
+      -4
+     ],
+     "RelativeRotation": [
+      -0.33036608,
+      0.24321035,
+      0.088521324,
+      0.90767336
+     ]
+    }
+   }
+  },
+  {
+   "class": "SkyLight",
+   "name": "Sky",
+   "id": "b22c4a04d3de470c83be7c422fa880df",
+   "components": {
+    "Light": {
+     "RelativeLocation": [
+      2,
+      6,
+      -4
+     ]
+    }
+   }
+  },
+  {
+   "class": "FloorSlabActor",
+   "name": "Floor",
+   "id": "23c1400d27584ce292dffb396a34e3fc",
+   "props": {
+    "Outline": [
+     {
+      "Position": [
+       -10,
+       -10
+      ]
+     },
+     {
+      "Position": [
+       10,
+       -10
+      ]
+     },
+     {
+      "Position": [
+       10,
+       10
+      ]
+     },
+     {
+      "Position": [
+       -10,
+       10
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "class": "WorldSettings",
+   "name": "WorldSettings",
+   "id": "d7a88bbd006d40fc92e6fb67a89ef470"
+  },
+  {
+   "class": "BuildingActor",
+   "name": "BuildingActor",
+   "id": "fe75405b8e044d4899f8f13a6423f73e",
+   "props": {
+    "Borders": [
+     {
+      "Points": [
+       {
+        "Position": [
+         4.8928227,
+         0.2
+        ]
+       },
+       {
+        "Position": [
+         4.8928223,
+         7.8
+        ]
+       }
+      ]
+     },
+     {
+      "Points": [
+       {
+        "Position": [
+         3.1349266,
+         0.2
+        ]
+       },
+       {
+        "Position": [
+         3.1349263,
+         7.8
+        ]
+       }
+      ]
+     },
+     {
+      "Points": [
+       {
+        "Position": [
+         9.8,
+         4.158156
+        ]
+       },
+       {
+        "Position": [
+         0.2,
+         4.158157
+        ]
+       }
+      ]
+     }
+    ],
+    "Zones": [
+     {
+      "FloorHeight": 0.55,
+      "FloorSlope": [
+       0.2241,
+       0
+      ],
+      "Seed": [
+       7.3464117,
+       4
+      ]
+     }
+    ]
+   },
+   "components": {
+    "Root": {
+     "RelativeLocation": [
+      0,
+      0,
+      -7.5
+     ]
+    }
+   }
+  }
+ ]
+}

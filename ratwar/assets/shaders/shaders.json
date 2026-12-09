@@ -1,0 +1,8 @@
+{
+  "//": "RatWar's own shaders, compiled by engine/tools/Rat.ShaderCompiler next to the engine's (engine headers such as beam.hlsli are on the include path). Tracer styles are fragment-only beam styles.",
+  "shaders": [
+    { "file": "tracer_streak.hlsl",    "frag": [[]] },
+    { "file": "tracer_laser.hlsl",     "frag": [[]] },
+    { "file": "tracer_lightning.hlsl", "frag": [[]] }
+  ]
+}

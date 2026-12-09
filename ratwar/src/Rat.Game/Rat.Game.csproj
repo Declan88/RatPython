@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- RatWar gameplay as a library: characters, weapons, modes, HUD, actors. The RatWar launcher and the editor both
+       load it, so game classes can be placed in levels and played in the editor. -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <RootNamespace>Rat.Game</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\engine\src\Rat.Engine\Rat.Engine.csproj" />
+    <ProjectReference Include="..\..\..\engine\src\Rat.Engine.Generators\Rat.Engine.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+</Project>

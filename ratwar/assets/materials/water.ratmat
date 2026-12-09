@@ -1,0 +1,21 @@
+{
+  "From": "models/map/mainmap.glb#Watermat",
+  "TileSize": 4,
+  "AlphaMode": "Blend",
+  "BaseAlpha": 0.8,
+  "SpecularStrength": 5,
+  "DoubleSided": true,
+  "Pan1": [
+    0.03,
+    0.015
+  ],
+  "Pan2": [
+    -0.02,
+    0.025
+  ],
+  "UvScale": 0.4,
+  "Uv2Scale": 2.3,
+  "NormalScale": 2,
+  "Ssr": true,
+  "CastShadow": false
+}

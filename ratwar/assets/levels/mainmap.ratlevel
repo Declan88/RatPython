@@ -1,0 +1,73 @@
+{
+  "format": 1,
+  "actors": [
+    {
+      "class": "WorldSettings",
+      "name": "WorldSettings",
+      "props": { "DefaultGameMode": "DeathmatchGameMode", "KillZ": -20, "ScreenSpaceReflections": true }
+    },
+    {
+      "class": "DirectionalLight",
+      "name": "Sun",
+      "components": {
+        "Light": { "RelativeRotation": [-46.668, 32.005, 0], "LightColor": [0.6, 0.8, 1.0], "Intensity": 0.12 }
+      }
+    },
+    {
+      "class": "SkyLight",
+      "name": "Sky",
+      "components": {
+        "Light": { "SkyTexture": "textures/skybox/borealis.png", "Exposure": 1, "AmbientIntensity": 2.5 }
+      }
+    },
+    {
+      "class": "DistanceFog",
+      "name": "Fog",
+      "components": {
+        "Fog": { "FogColor": [13, 26, 25], "StartDistance": 40, "EndDistance": 380, "MaxDensity": 1, "SkyDensity": 0.35 }
+      }
+    },
+    {
+      "class": "AmbientSound",
+      "name": "Ambience",
+      "components": {
+        "Audio": { "Sound": "audio/crucial_urban_rooftop_ambloop01.wav", "Volume": 0.2, "Spatial": false }
+      }
+    },
+    {
+      "class": "ImportedSceneActor",
+      "name": "MainMap",
+      "props": {
+        "Source": "models/map/mainmap.glb",
+        "IgnoreSourceDoubleSided": true,
+        "Materials": {
+          "Treemat": { "AlphaMode": "Mask" },
+          "powertower01": { "AlphaMode": "Mask" },
+          "Watermat": {
+            "AlphaMode": "Blend", "BaseAlpha": 0.8, "SpecularStrength": 5, "DoubleSided": true,
+            "Pan1": [0.03, 0.015], "Pan2": [-0.02, 0.025], "UvScale": 0.4, "Uv2Scale": 2.3, "NormalScale": 2, "Ssr": true,
+            "LightmapScale": 0.2
+          },
+          "Vending_machine": { "SelfIllum": true },
+          "Light_shop2": { "SelfIllum": true },
+          "tides_light_streetlight": { "SelfIllum": true, "CastShadow": false }
+        },
+        "Bloom": {
+          "bloom_light_industrialbell01_on": { "Intensity": 0.6, "Radius": 1.5 },
+          "bloom_light_industrialbell01_on.008": { "Intensity": 0.6, "Radius": 1.5 },
+          "bloom_light_shop2": { "Intensity": 0.8, "Radius": 2.0 }
+        },
+        "LightRadiusScale": 3,
+        "LightsCastStaticShadows": true,
+        "CollisionObjects": {
+          "Water": "none",
+          "CenterFloor": "wade",
+          "vending_machine": "metal", "ravendoor": "metal", "handrail04_medium": "metal", "handrail04_medium.001": "metal",
+          "Cylinder.001": "metal", "Windows": "metal",
+          "bench_indoor001a": "wood", "bench_indoor001a.001": "wood", "bench_indoor001a.002": "wood",
+          "bench_indoor001a.003": "wood", "Sphere.004": "wood"
+        }
+      }
+    }
+  ]
+}
