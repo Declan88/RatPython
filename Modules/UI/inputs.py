@@ -8,6 +8,7 @@ registers itself as manager.popup while open so its option list - drawn in
 the deferred overlay pass, above every other widget - also wins hit tests.
 """
 
+import sys
 import time
 
 import pygame
@@ -223,7 +224,8 @@ class TextInput(Widget):
     def on_key(self, event):
         k = event.key
         extend = bool(event.mod & pygame.KMOD_SHIFT)
-        ctrl = bool(event.mod & pygame.KMOD_CTRL)
+        # Ctrl+A/C/V/X - Cmd on a Mac, as its own apps do.
+        ctrl = bool(event.mod & (pygame.KMOD_META if sys.platform == "darwin" else pygame.KMOD_CTRL))
         t, c = self.text, self.cursor
         sel = self._selection()
         if k == pygame.K_BACKSPACE:

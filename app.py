@@ -43,7 +43,7 @@ _disable_window_ghosting()
 # AmdPowerXpressRequestHighPerformance exports in the .exe itself work (not the Windows registry hint, not a
 # DLL) - nuitka_gpu_preference_plugin.py adds them at build time.
 
-from Modules.Window.window import WindowManager, frame_rate_limit
+from Modules.Window.window import WindowManager, display_rate, frame_rate_limit
 from Modules.Window.nvidia_profile import ensure_threaded_optimization
 from Modules.Window.loading_screen import hide_loading_screen, show_loading_screen
 from Modules.UI import UIManager
@@ -97,6 +97,10 @@ HITMARKER_GAIN = 10.0     # anything louder has to amplify the samples themselve
 KILL_SOUND = "Assets/Audio/player/Kill.wav"
 KILL_SOUND_VOLUME = 1.0
 KILL_SOUND_GAIN = 4.0
+# The world camera's vertical field of view (degrees): 58.7 is 90 horizontal on a 16:9 screen (wider screens see
+# more to the sides). Was 45 (74 horizontal). The first-person guns keep their own - see weapons_base.VIEWMODEL_FOV_Y.
+WORLD_FOV = 58.7
+
 # Played where a player (us, someone else, the test dummy) reappears after dying - heard only close by.
 SPAWN_SOUND = "Assets/Audio/Player/noisy-multimedia-fx-chippy-hit.wav"
 SPAWN_SOUND_MIN_DISTANCE = 4.0    # full volume within this many metres...
@@ -140,6 +144,7 @@ PLAYER_DIRECTIONAL_CLIPS = {
 }
 # Rat eye level is 1.39225 m above the feet; CharacterController puts the eye at height * 8/9.
 PLAYER_HEIGHT = 1.39225 * 9 / 8
+PLAYER_SPRINT_SPEED = 8.0   # m/s held down sprint (walking is 4) - was the controller's default 7
 
 from Modules.Graphics.paper_doll import PaperDoll
 from Modules.UI.killfeed import KillFeed
@@ -212,6 +217,7 @@ def main():
     window = WindowManager(800, 600, "Rat King")
     keep_other_threads_off_main_cores()
     camera = Camera(position=(0.0, 0.0, 3.0), aspect=window.width / window.height)
+    camera.fov = WORLD_FOV
     # Hip-fire FOV and sensitivity: scoping narrows both by the same ratio and eases back to these.
     BASE_FOV = camera.fov
     BASE_SENSITIVITY = camera.sensitivity
@@ -283,6 +289,7 @@ def main():
             current_scene.physics,
             position=game_mode.choose_spawn_position(),
             height=PLAYER_HEIGHT,
+            sprint_speed=PLAYER_SPRINT_SPEED,
             max_slope_degrees=47.0,   # a hair past Source's 45.57: the torus scene's stair ramp is ~46.3
             owner=net_mgr.local_steam_id,   # tags our movement ghost, so actor triggers can tell who we are
         )
@@ -1133,10 +1140,14 @@ def main():
         particles.render(camera, overlay=True)
 
     running = True
+    particle_dt = 0.0     # time the particles haven't been advanced by yet (they only move on drawn frames)
     while running:
         prof.begin()
-        # The frame rate limit (the setting can change any time; the refresh rate if the window changes display).
+        # The frame rate setting (it can change any time; the refresh rate if the window changes display): frames
+        # are drawn and shown at the chosen rate, while the loop - input, physics, everything else - runs
+        # FPS_HEADROOM above it; loops between two shown frames skip drawing (window.present_due).
         window.max_fps = frame_rate_limit(settings.fps_limit, window.refresh_rate)
+        window.display_fps = display_rate(settings.fps_limit, window.refresh_rate)
         controls.begin_frame()
         running, dt = window.handle_events(
             camera, on_key_down=on_key_down, event_filter=count_click
@@ -1158,6 +1169,9 @@ def main():
             if in_menu and menu_scene.menu is not None:
                 menu_scene.menu.update(dt)
             menu_scene.apply_camera(camera)
+            if not window.present_due():
+                window.idle()
+                continue
             window.ctx.clear(0.1, 0.1, 0.1, 1.0)
             menu_scene.render(camera, None)
             menu_scene.present()
@@ -1272,8 +1286,9 @@ def main():
         # alt fire uses the button for that instead (see the firing below).
         scope_blend = 0.0
         if weapon is not None:
-            aiming = (alive and not third_person and not ui.cursor_free and weapon.alt_fire is None
-                      and controls.held(Action.AIM))
+            # (not while typing in chat: Q aims too, and a held key is read straight off the keyboard)
+            aiming = (alive and not third_person and not ui.cursor_free and not chatbox.focused
+                      and weapon.alt_fire is None and controls.held(Action.AIM))
             scope_blend = weapon.update_scope(aiming, dt)
         camera.fov = BASE_FOV + (weapon.scope_fov - BASE_FOV) * scope_blend if (
             weapon is not None and weapon.has_scope) else BASE_FOV
@@ -1467,13 +1482,19 @@ def main():
             scoreboard.update(net_mgr, game_mode)
         prof.mark("name tags")
 
+        particle_dt += dt
+        if not window.present_due():
+            window.idle()        # not a frame to show: the world has moved on, nothing to draw
+            prof.end_frame()
+            continue
         window.ctx.clear(0.1, 0.1, 0.1, 1.0)
         current_scene.before_viewmodels = draw_overlay_particles
         current_scene.render(camera, None)
         prof.mark("scene.render (CPU)")
         tracers.render(camera)
         prof.mark("tracers")
-        particles.update(dt)
+        particles.update(particle_dt)      # all the time since the last drawn frame
+        particle_dt = 0.0
         prof.mark("particles.update")
         particles.render(camera, overlay=False)
         prof.mark("particles.render")

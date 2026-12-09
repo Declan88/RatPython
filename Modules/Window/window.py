@@ -5,9 +5,9 @@ import pygame
 import moderngl
 
 
-# The frame rate limit runs this far above the chosen display rate (see frame_rate_limit): a limiter set exactly to
-# a monitor's refresh rate lands just under it (each frame's wait rounds up a little), so the headroom keeps every
-# refresh supplied with a fresh frame.
+# The game loop (input, physics, game logic) runs this far above the chosen display rate (see frame_rate_limit), while
+# frames are only drawn and shown at the display rate itself (display_rate, WindowManager.present_due): input is read
+# and the world advanced several times per shown frame, so what's shown is always fresh.
 FPS_HEADROOM = 60
 
 
@@ -23,12 +23,19 @@ def monitor_refresh_rate():
     return rate if rate and rate > 0 else 60
 
 
-def frame_rate_limit(display_fps, refresh_rate):
-    """The frame rate to limit the game to for a chosen display rate: display_fps (0 = the monitor's refresh_rate,
-    negative = uncapped -> None) plus FPS_HEADROOM."""
+def display_rate(display_fps, refresh_rate):
+    """The frames a second to draw and show for the frame rate setting: display_fps itself, the monitor's
+    refresh_rate for 0, or None (every loop) for a negative one - uncapped."""
     if display_fps < 0:
         return None
-    return (display_fps or refresh_rate) + FPS_HEADROOM
+    return display_fps or refresh_rate
+
+
+def frame_rate_limit(display_fps, refresh_rate):
+    """The rate to run the game loop at for the frame rate setting (see display_rate): the shown rate plus
+    FPS_HEADROOM, or None (uncapped)."""
+    shown = display_rate(display_fps, refresh_rate)
+    return None if shown is None else shown + FPS_HEADROOM
 
 
 def _wait_until(deadline):
@@ -239,12 +246,16 @@ class WindowManager:
         self.ctx = moderngl.create_context()
         self.clock = pygame.time.Clock()
         self._fps_display_timer = 0.0
+        self._presents = 0        # frames shown since the title's frame rate was last updated
         self._last_time = time.perf_counter()
-        # The display's refresh rate (re-read when the window moves to another display) and the frame rate flip()
-        # holds the game to: None = uncapped. The game sets max_fps from its setting (see frame_rate_limit).
+        # The display's refresh rate (re-read when the window moves to another display), the rate the game loop is
+        # held to (max_fps, None = uncapped) and the rate frames are drawn and shown at (display_fps, None = every
+        # loop) - the game sets both from its setting (see frame_rate_limit/display_rate, present_due).
         self.refresh_rate = monitor_refresh_rate()
         self.max_fps = None
+        self.display_fps = None
         self._next_frame = None
+        self._next_present = None
 
     def reset_frame_timer(self):
         """Call this after any deliberate blocking stretch on the main
@@ -293,6 +304,10 @@ class WindowManager:
 
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
+                if sys.platform == "darwin" and pygame.key.get_mods() & pygame.KMOD_META:
+                    # Cmd+Q from a player crouching (Cmd, on a Mac - see bindings.CROUCH_KEYS) and aiming (Q), not
+                    # a real quit: macOS turns that shortcut into a quit request. ESC or the menus still quit.
+                    continue
                 return False, dt
             if event_filter is not None and event_filter(event):
                 continue
@@ -321,16 +336,48 @@ class WindowManager:
 
         self._fps_display_timer += dt
         if self._fps_display_timer >= 0.5:
+            # Frames actually shown a second (what the frame rate setting caps), then the game loop's rate.
+            shown = self._presents / self._fps_display_timer
             self._fps_display_timer = 0.0
+            self._presents = 0
             vsync_label = ("vsync on" if self.vsync else
-                           f"limit {self.max_fps:.0f}" if self.max_fps else "uncapped")
+                           f"limit {self.display_fps:.0f}" if self.display_fps else "uncapped")
             pygame.display.set_caption(
-                f"{self.title} - {self.clock.get_fps():.0f} FPS - {vsync_label}"
+                f"{self.title} - {shown:.0f} FPS (loop {self.clock.get_fps():.0f}) - {vsync_label}"
             )
         return True, dt
 
+    def present_due(self):
+        """Whether to draw and show a frame this loop - call once per loop, after the game has updated. Always,
+        uncapped (display_fps None) or with vsync on (which paces showing frames itself). Otherwise once per
+        1 / display_fps: when the next showing is due before this loop's slot ends, it waits for exactly that
+        moment and says yes (so the shown frames stay evenly spaced, not just on whichever loop came nearest);
+        when not, no - skip drawing and call idle() instead of flip()."""
+        if not self.display_fps or self.vsync:
+            self._next_present = None
+            return True
+        now = time.perf_counter()
+        if self._next_present is None:
+            return True
+        loop = 1.0 / self.max_fps if self.max_fps else 0.0
+        if self._next_present - now > loop:
+            return False
+        _wait_until(self._next_present)
+        return True
+
     def flip(self):
+        """Shows the frame just drawn (see present_due), then holds the loop to max_fps."""
         pygame.display.flip()
+        self._presents += 1
+        if self.display_fps and not self.vsync:
+            period = 1.0 / self.display_fps
+            now = time.perf_counter()
+            late = self._next_present is None or now - self._next_present > period
+            self._next_present = (now if late else self._next_present) + period
+        self._limit_frame_rate()
+
+    def idle(self):
+        """A loop that drew nothing (present_due said no): just holds the loop to max_fps."""
         self._limit_frame_rate()
 
     def _limit_frame_rate(self):

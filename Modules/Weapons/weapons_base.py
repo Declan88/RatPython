@@ -48,6 +48,11 @@ _POSE_DIR = "Assets/Models/Arms/New Folder/Pistol"
 # guns (the same rifle idle the player's locomotion uses).
 PISTOL_HOLD_POSE = "Assets/Animations/Poses/Pistol/pistolidle.glb"
 RIFLE_HOLD_POSE = "Assets/Animations/Poses/Rifle/rifleidle.glb"
+# The vertical FOV (degrees) first-person models are drawn with when a weapon doesn't set its own viewmodel_fov:
+# the game camera's old 45, which every viewmodel was posed and tuned at - kept when the world's FOV was widened
+# (app.py's WORLD_FOV), so the guns don't shrink and spread out to the screen edges with it.
+VIEWMODEL_FOV_Y = 45.0
+
 # A world model's cull box when its owner has none of its own: (half width, below, above) metres, a player's size.
 _WORLDMODEL_CULL_BOX = (1.4, 0.4, 2.6)
 
@@ -387,18 +392,19 @@ class WeaponsBase:
     # Draws the first-person model exactly as the Blender camera it was animated through saw it: that camera's
     # HORIZONTAL field of view (degrees - sensor fit Auto on a landscape render is horizontal; a 50 mm lens on
     # Blender's 36 mm sensor is 2 * atan(18 / 50) = 39.5978), with viewmodel_offset putting the model where it
-    # sat in front of that camera. None = drawn with the game camera's own FOV, like every weapon before this
-    # existed. The world keeps the game's FOV either way. See viewmodel_fov_y.
+    # sat in front of that camera. None = drawn at VIEWMODEL_FOV_Y (vertical), the FOV every viewmodel was tuned
+    # at. The world uses the game camera's own (wider) FOV either way. See viewmodel_fov_y.
     viewmodel_fov = None
 
     def viewmodel_fov_y(self, aspect, camera_fov_y, base_fov_y):
         """The vertical FOV (degrees) to draw the first-person model with for a screen of `aspect` (width /
-        height): viewmodel_fov held horizontally, as Blender does - and narrowed with the camera while it zooms
-        (camera_fov_y below its normal base_fov_y), by the same tangent ratio. camera_fov_y when viewmodel_fov is
-        None."""
+        height): viewmodel_fov held horizontally, as Blender does, or VIEWMODEL_FOV_Y when it's None - either way
+        narrowed with the camera while it zooms (camera_fov_y below its normal base_fov_y), by the same tangent
+        ratio, so a scope's zoom still pulls the gun in with the view."""
         if self.viewmodel_fov is None:
-            return camera_fov_y
-        tan_half = math.tan(math.radians(self.viewmodel_fov) / 2.0) / aspect
+            tan_half = math.tan(math.radians(VIEWMODEL_FOV_Y) / 2.0)
+        else:
+            tan_half = math.tan(math.radians(self.viewmodel_fov) / 2.0) / aspect
         tan_half *= math.tan(math.radians(camera_fov_y) / 2.0) / math.tan(math.radians(base_fov_y) / 2.0)
         return math.degrees(2.0 * math.atan(tan_half))
 

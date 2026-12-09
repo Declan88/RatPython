@@ -5,7 +5,14 @@ rebind (or a new action) is an edit here.
 Controller bindings use SDL's GameController layout: any Xbox-style pad, named as on an Xbox controller.
 """
 
+import sys
+
 import pygame
+
+# Crouch is Ctrl, except on a Mac, where it's Cmd: Ctrl there belongs to the system (Ctrl+click is a right click,
+# Ctrl+arrows switch Spaces). Cmd+Q would quit the game mid-crouch, so the window ignores a quit while Cmd is held
+# (see WindowManager.handle_events); Cmd+Space (Spotlight) and Cmd+Tab are the system's and can't be stopped.
+CROUCH_KEYS = (pygame.K_LMETA, pygame.K_RMETA) if sys.platform == "darwin" else (pygame.K_LCTRL, pygame.K_RCTRL)
 
 
 class Action:
@@ -33,9 +40,10 @@ MOVE_KEYS = ((pygame.K_w,), (pygame.K_s,), (pygame.K_a,), (pygame.K_d,))
 
 KEYBOARD = {
     Action.JUMP: (pygame.K_SPACE,),
-    Action.CROUCH: (pygame.K_LCTRL, pygame.K_RCTRL),
+    Action.CROUCH: CROUCH_KEYS,
     Action.SPRINT: (pygame.K_LSHIFT, pygame.K_RSHIFT),
     Action.RELOAD: (pygame.K_r,),
+    Action.AIM: (pygame.K_q,),       # as well as right click (MOUSE_BUTTONS) - for a laptop's touchpad
     Action.EMOTE_WHEEL: (pygame.K_b,),
     Action.SCOREBOARD: (pygame.K_TAB,),
 }
