@@ -25,10 +25,10 @@
   <ItemGroup>
     <None Include="..\..\steam_appid.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never" />
   </ItemGroup>
-  <!-- The packed-asset key (ratwar/asset_key.bin, made by Rat.Packer, git-ignored) goes inside the exe, so a build with
+  <!-- The packed-asset key (steam_info/secrets/asset_key.bin, git-ignored; see steam_info) goes inside the exe, so a build with
        packed assets can read them. A machine without the key builds a game that only reads loose assets. -->
   <PropertyGroup>
-    <AssetKeyFile Condition="'$(AssetKeyFile)' == ''">$(MSBuildProjectDirectory)\..\..\asset_key.bin</AssetKeyFile>
+    <AssetKeyFile Condition="'$(AssetKeyFile)' == ''">$(MSBuildProjectDirectory)\..\..\..\steam_info\secrets\asset_key.bin</AssetKeyFile>
   </PropertyGroup>
   <ItemGroup Condition="Exists('$(AssetKeyFile)')">
     <EmbeddedResource Include="$(AssetKeyFile)" LogicalName="asset_key" />

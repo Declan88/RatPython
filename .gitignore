@@ -1,6 +1,9 @@
 run/
 # The packed-asset key (Rat.Packer makes it). NEVER commit; back it up: a new key re-encrypts everything.
 asset_key.bin
+# Secrets: the asset key, the Steam login name... (steam_info/secrets/README.md says what). Copied by hand, never committed.
+steam_info/secrets/*
+!steam_info/secrets/README.md
 # Shipping builds (ratwar/build/Build.ps1)
 ratwar/build/out/
 ratwar/build/out_steam/

@@ -8,12 +8,14 @@ Steps (each stops the build on failure):
   1. version      RatGameInstance.Version (Rat.Game/Framework/RatFramework.cs); -Upload raises its last number first
                   (0.2.0 -> 0.2.1), as the Python build does: lobbies only take players on the same version.
   2. pack         engine/tools/Rat.Packer: ratwar/assets + engine/content -> <out>/assets (pack.idx + pk/*.dat),
-                  verified. Uses ratwar/asset_key.bin, made on the first run. KEEP IT SAFE and never commit it: a new
-                  key re-encrypts everything, so every player re-downloads the whole game.
+                  verified. Uses steam_info/secrets/asset_key.bin (git-ignored; made on the first run if missing).
+                  KEEP IT SAFE and never commit it: a new key re-encrypts everything, so every player re-downloads
+                  the whole game.
   3. publish      NativeAOT, win-x64, into <out>. The key is built into the exe (RatWar.csproj), so step 2 comes first.
   4. check        the exe, steam_api64.dll, the pack, the GPU preference exports, nothing loose or debug left in.
   5. -SteamContent <dir>   mirror <out> into that folder (robocopy /MIR; *.vdf there is left alone).
-  6. -Upload               steamcmd +run_app_build (needs -SteamContent; asks for the Steam login). The VDF is
+  6. -Upload               steamcmd +run_app_build (needs -SteamContent). The Steam login name comes from
+                           $env:STEAM_BUILD_USER, else steam_info/secrets/steam_user.txt, else it asks. The VDF is
                            ratwar\build\steam\app_build.vdf filled in (version, folders) unless -AppVdf names one.
                            -SteamMacContent <dir> also uploads the macOS depot (the macOS workflow's RatWar.app,
                            unzipped there); without it the macOS depot is left as it was. -Preview has steamcmd
@@ -31,7 +33,7 @@ somewhere else (or to the playtest app's content), or it overwrites the Python g
 param(
     [string]$Out = "$PSScriptRoot\out",
     # The asset key (made on the first run). The exe gets the same one built in.
-    [string]$Key = "$PSScriptRoot\..\asset_key.bin",
+    [string]$Key = "$PSScriptRoot\..\..\steam_info\secrets\asset_key.bin",
     [string]$SteamContent,
     [switch]$Upload,
     [switch]$Preview,
@@ -126,6 +128,8 @@ Step "6/6 uploading to Steam"
 if (-not $Upload) { Write-Host "skipped (no -Upload)"; exit 0 }
 if (-not (Test-Path $SteamCmd)) { Fail "no steamcmd at $SteamCmd" }
 if (-not $AppVdf) { $AppVdf = Write-AppVdf }
+$userFile = "$root\steam_info\secrets\steam_user.txt"
+if (-not $SteamUser -and (Test-Path $userFile)) { $SteamUser = (Get-Content $userFile -TotalCount 1).Trim() }
 if (-not $SteamUser) { $SteamUser = Read-Host "Steamworks login" }
 Run $SteamCmd @("+login", $SteamUser, "+run_app_build", $AppVdf, "+quit")
 if ($Preview) { Write-Host "Preview of RatWar $version done (nothing uploaded)." -ForegroundColor Green }

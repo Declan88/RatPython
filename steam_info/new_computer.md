@@ -35,32 +35,33 @@ cd C:\RatWar
 
 Any folder works in place of `C:\RatWar`. The editor starts with `RunEditor.cmd`.
 
-## 3. Put the asset key in place
+## 3. Copy the secrets folder in
 
-- **If you already have a key** (from your backup): copy it to `ratwar\asset_key.bin` in the repo folder. It must be the exact same 32-byte file.
-- **If no key exists yet**: the first `ratwar\build\Build.ps1` run makes one there. Back it up straight away (README.md says why).
+The clone has `steam_info\secrets\` with only a README in it. Copy your backed-up secrets folder's files into it, so you have:
 
-Check it: `(Get-Item ratwar\asset_key.bin).Length` should print `32`.
+```
+C:\RatWar\steam_info\secrets\asset_key.bin
+C:\RatWar\steam_info\secrets\steam_user.txt
+C:\RatWar\steam_info\secrets\README.md      (already there)
+```
+
+Check the key: `(Get-Item steam_info\secrets\asset_key.bin).Length` should print `32`. Then `git status` should show nothing new: if it lists a secrets file, stop and fix `.gitignore` before committing anything.
+
+**Without the key, `Build.ps1` quietly makes a new one.** That build would work, but every player would re-download the whole game. Always copy the key in before building a release.
 
 ## 4. Give GitHub the key for Mac builds (once, ever)
 
 Skip this if the secret is already set; it lives on GitHub, not on the computer. Set it again only if the key changes. In Git Bash, from the repo folder:
 
 ```bash
-base64 -w0 ratwar/asset_key.bin | gh secret set ASSET_KEY_B64
+base64 -w0 steam_info/secrets/asset_key.bin | gh secret set ASSET_KEY_B64
 ```
 
-Without `gh`: go to GitHub → the repo → Settings → Secrets and variables → Actions → New repository secret. Name it `ASSET_KEY_B64` and paste the output of `base64 -w0 ratwar/asset_key.bin` as the value.
+Without `gh`: go to GitHub → the repo → Settings → Secrets and variables → Actions → New repository secret. Name it `ASSET_KEY_B64` and paste the output of `base64 -w0 steam_info/secrets/asset_key.bin` as the value.
 
-## 5. Optional: save your Steam login name
+## 5. The Steam login
 
-So Build.ps1 doesn't ask for it every time:
-
-```powershell
-[Environment]::SetEnvironmentVariable("STEAM_BUILD_USER", "<your Steamworks login>", "User")
-```
-
-Never put the password anywhere. The first upload on a new computer asks for it and a Steam Guard code in the terminal; steamcmd remembers you after that.
+Build.ps1 reads the login name from `steam_info\secrets\steam_user.txt`. (The environment variable `STEAM_BUILD_USER`, if you set one, wins.) The first upload on a new computer asks for the password and a Steam Guard code in the terminal; steamcmd remembers you after that.
 
 ## 6. Check it all works without uploading
 

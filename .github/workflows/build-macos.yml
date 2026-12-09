@@ -51,13 +51,13 @@ jobs:
 
       # The asset key is NOT in the repo (asset_key.bin is git-ignored). It must be the Windows builds' key: a
       # different one re-encrypts everything and every player downloads the whole game again. Store it once as the
-      # repository secret ASSET_KEY_B64:  base64 -w0 ratwar/asset_key.bin | gh secret set ASSET_KEY_B64
+      # repository secret ASSET_KEY_B64:  base64 -w0 steam_info/secrets/asset_key.bin | gh secret set ASSET_KEY_B64
       - name: Pack the assets
         env:
           ASSET_KEY_B64: ${{ secrets.ASSET_KEY_B64 }}
         run: |
           if [ -z "$ASSET_KEY_B64" ]; then
-            echo "::error::Repository secret ASSET_KEY_B64 is not set (the base64 of ratwar/asset_key.bin) - see the comment above this step."
+            echo "::error::Repository secret ASSET_KEY_B64 is not set (the base64 of steam_info/secrets/asset_key.bin) - see the comment above this step."
             exit 1
           fi
           printf '%s' "$ASSET_KEY_B64" | base64 --decode > ratwar/asset_key.bin

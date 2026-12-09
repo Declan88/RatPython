@@ -1554,3 +1554,8 @@ Choices made without asking (the user asked for the best option to be picked and
   new_computer, publishing): what git doesn't carry (asset_key.bin: no C# key made yet; the ASSET_KEY_B64 secret;
   the Steam login), the app/depot IDs, setting up a computer, and a release step by step (Mac workflow with the next
   version, -Preview, upload, set live by hand, commit the raised version).
+- Secrets folder (asked for): steam_info/secrets/ (git-ignored but for its README) holds asset_key.bin (made
+  2026-12-08, 32 random bytes) and steam_user.txt; Build.ps1's -Key and RatWar.csproj's AssetKeyFile default to it,
+  Build.ps1 reads the Steam login name from it when STEAM_BUILD_USER isn't set. The Mac workflow still decodes the
+  ASSET_KEY_B64 secret on the runner (not set yet). Checked: git check-ignore on both files, Build.ps1 end to end
+  without -Upload used the key (pack verified, 144 MB), and the published exe read the 549 packed files.

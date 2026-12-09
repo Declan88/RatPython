@@ -1,6 +1,6 @@
 # Publishing a new build
 
-Every release, Windows and Mac. The computer must already be set up (see new_computer.md) and have `ratwar\asset_key.bin`.
+Every release, Windows and Mac. The computer must already be set up (see new_computer.md), with `steam_info\secrets\asset_key.bin` in place.
 
 ## How the version works
 
@@ -88,6 +88,7 @@ powershell -ExecutionPolicy Bypass -File ratwar\build\Build.ps1 -SteamContent C:
 | `-Upload needs -SteamContent` | Add `-SteamContent <folder>`. |
 | `no RatWar.app in ...` | The Mac zip wasn't unzipped into that folder, or it landed one folder too deep. |
 | steamcmd: login failure or rate limit | Wait a while. Type the Steam Guard code from your phone when asked. |
-| The game in Steam says files are missing or encrypted | The exe and the packed files were made with different keys. Rebuild everything with one `asset_key.bin`, and make sure the GitHub secret is the same key. |
+| The game in Steam says files are missing or encrypted | The exe and the packed files were made with different keys. Rebuild everything with `steam_info\secrets\asset_key.bin`, and make sure the GitHub secret is the same key. |
+| Build.ps1 printed "made a new asset key" | The key wasn't in `steam_info\secrets`. **Don't upload that build.** Delete the new key, copy your real one in, and build again. |
 | Every player re-downloads the whole game after an update | The asset key changed. Put the old key back for the next build. |
 | Mac players: the game won't start | Check that the Steamworks launch option for macOS points at `RatWar.app` (Steamworks → Installation → General). The app is only ad-hoc signed, with no Apple developer ID; if macOS blocks it, proper signing and notarizing needs a paid Apple developer account. |

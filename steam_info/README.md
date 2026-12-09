@@ -5,15 +5,24 @@ Everything needed to build RatWar and publish it to Steam from any computer.
 1. **[new_computer.md](new_computer.md)**: set up a computer (once).
 2. **[publishing.md](publishing.md)**: put out a new build (every release).
 
-## What git does NOT carry (move these yourself)
+## Secrets: the `secrets` folder (copy it by hand)
 
-| What | Where it lives | Why it matters |
-|---|---|---|
-| **The asset key**, `ratwar/asset_key.bin` (32 bytes) | Made by the first `Build.ps1` run. Git ignores it on purpose. | It encrypts the packed game files and is built into the exe. **If it's lost, the next build gets a new key, every packed file changes, and every player re-downloads the whole game.** Keep copies in two safe places (a password manager and a USB stick). Never commit it or post it. |
-| GitHub secret `ASSET_KEY_B64` | GitHub → repo → Settings → Secrets and variables → Actions | The Mac build reads the key from it. Set it once after the key exists (see new_computer.md). It stays on GitHub, so a new computer doesn't need to set it again. |
-| Steamworks login | Your Steam account | steamcmd asks for the password and a Steam Guard code the first time on each computer, then remembers the login. |
+Everything secret is in **[secrets/](secrets/README.md)**. Git ignores that folder (except its README), so a clone arrives without them. **Copy the whole `steam_info\secrets` folder to the new computer yourself** (USB stick or a private cloud drive), and keep a second copy somewhere safe.
 
-As of 2026-12-08, no C# asset key exists yet: no C# build has been packed. The first `Build.ps1` run makes one. Back it up right then. The old Python game's key was deleted with the Python folder. The C# game doesn't use it, so nothing is lost: the first C# upload is a whole new game anyway.
+| File | What it is |
+|---|---|
+| `secrets/asset_key.bin` | **The asset key** (32 bytes, made 2026-12-08). It encrypts the packed game files and is built into the exe. **If it's lost, the next build needs a new key, every packed file changes, and every player re-downloads the whole game.** Never commit it or post it. |
+| `secrets/steam_user.txt` | The Steamworks login name `Build.ps1 -Upload` uses. |
+
+Not files, so nothing to copy:
+
+| What | Where it lives |
+|---|---|
+| GitHub secret `ASSET_KEY_B64` (the Mac build's copy of the key) | On GitHub: repo → Settings → Secrets and variables → Actions. Set it once (new_computer.md step 4). It stays there, so a new computer doesn't set it again. |
+| Steam password and Steam Guard | Your Steam account. steamcmd asks for them the first time on each computer, then remembers the login. |
+| Steamworks settings (store page, depots, branches, launch options) and tester keys | https://partner.steamgames.com |
+
+The old Python game's key went with the Python folder. The C# game uses its own key, so nothing is lost.
 
 ## The IDs
 
